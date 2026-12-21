@@ -1,0 +1,61 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.ezxlabs/ezxlabs-mcp",
+  "title": "EZXLabs",
+  "description": "Solve reCAPTCHA, hCaptcha, Cloudflare Turnstile and more CAPTCHAs from AI agents.",
+  "repository": {
+    "url": "https://github.com/EZXLabs/ezxlabs-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "ezxlabs-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "EZCAPSOLVER_API_KEY",
+          "description": "EzCaptcha API key, needed by the solving tools. The documentation tools work without it.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "EZPROXY_API_KEY",
+          "description": "EzProxy management API key; enables the proxy tools.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "EZXLABS_MCP_PROXY",
+          "description": "Default proxy for tasks, protocol://username:password@host:port. The agent never sees it.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "EZXLABS_MCP_EZPROXY_CREDENTIAL",
+          "description": "EzProxy credential ID to generate the default task proxy from, instead of EZXLABS_MCP_PROXY. Needs EZPROXY_API_KEY.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "EZXLABS_MCP_MAX_TASKS",
+          "description": "Maximum task submissions per session; 0 means unlimited.",
+          "isRequired": false,
+          "default": "100"
+        },
+        {
+          "name": "EZXLABS_MCP_DOCS_LANG",
+          "description": "Documentation language: en or zh.",
+          "isRequired": false,
+          "default": "en"
+        }
+      ]
+    }
+  ]
+}

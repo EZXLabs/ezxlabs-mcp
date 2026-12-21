@@ -1,0 +1,159 @@
+name: Release
+
+# When pushing a v* tag:
+#   1. Generate a changelog and create a GitHub Release
+#   2. Build the sdist and wheel, and verify the installed distribution
+#   3. Publish to PyPI (skipped for pre-release versions)
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: Changelog
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog
+        uses: orhun/git-cliff-action@v4
+        with:
+          # cliff.toml uses the `commit_groups` filter, added in 2.14.1. Pinning
+          # keeps a template render error from surfacing only at release time.
+          version: "v2.14.1"
+          config: cliff.toml
+          # Prerelease tags (containing '-', such as v1.0.0-rc.1) are not yet in
+          # cliff's tag sequence; generate them with --unreleased.
+          args: ${{ contains(github.ref_name, '-') && format('--unreleased --tag {0}', github.ref_name) || '--latest' }} --strip header
+        env:
+          OUTPUT: CHANGES.md
+          GITHUB_REPO: ${{ github.repository }}
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: CHANGES.md
+          token: ${{ secrets.GITHUB_TOKEN }}
+          # SemVer pre-releases (containing "-") are marked as such automatically.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+
+      # Abort when the tag does not match the project version, so a release can
+      # never ship a version inconsistent with its tag.
+      - name: Verify tag matches project version
+        run: |
+          version=$(uv version --short)
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "::error::tag ${{ github.ref_name }} does not match pyproject.toml version $version"
+            exit 1
+          fi
+
+      - name: Build
+        run: uv build
+
+      - name: Check distribution metadata
+        run: uvx twine check dist/*
+
+      # The distribution is `ezxlabs-mcp` while the import name stays
+      # `ezxlabs_mcp`. If importlib.metadata cannot find the distribution,
+      # __version__ silently falls back to the dev placeholder — assert rather
+      # than print, so a packaging mistake can never ship unnoticed.
+      - name: Verify the wheel installs, imports and reports its version
+        run: |
+          uv venv /tmp/smoke
+          VIRTUAL_ENV=/tmp/smoke uv pip install dist/*.whl
+          VIRTUAL_ENV=/tmp/smoke uv run --no-project python -c "
+          import ezxlabs_mcp
+          assert ezxlabs_mcp.__version__ == '${{ github.ref_name }}'.lstrip('v'), ezxlabs_mcp.__version__
+          print(ezxlabs_mcp.__version__)
+          "
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  # Publishing uses PyPI trusted publishing; configure the publisher for
+  # `ezxlabs-mcp` at https://pypi.org/manage/account/publishing/ with this
+  # repository and the `pypi` environment.
+  publish:
+    name: Publish to PyPI
+    needs: [changelog, build]
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  # The MCP Registry checks the package on PyPI, so it runs after the PyPI release.
+  # The com.ezxlabs namespace is verified through a DNS TXT record on ezxlabs.com;
+  # see RELEASING.md. Until the MCP_PRIVATE_KEY secret exists this job only warns.
+  registry:
+    name: Publish to the MCP Registry
+    needs: [publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Publish server.json
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MCP_PRIVATE_KEY}" ]; then
+            echo "::warning::MCP_PRIVATE_KEY is not set; skipping the MCP Registry (see RELEASING.md)"
+            exit 0
+          fi
+          ./mcp-publisher login dns --domain=ezxlabs.com
+          # PyPI can take a moment to serve a fresh release; retry a few times.
+          for attempt in 1 2 3 4 5; do
+            if ./mcp-publisher publish; then
+              exit 0
+            fi
+            echo "publish attempt ${attempt} failed; retrying in 30 seconds"
+            sleep 30
+          done
+          exit 1

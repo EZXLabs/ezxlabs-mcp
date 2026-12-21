@@ -1,0 +1,204 @@
+{
+  "examples": {
+    "go": {
+      "task_types": {
+        "AkamaiSBSDTaskProxyless": "akamai/akamai_sbsd_task_proxyless.go",
+        "AkamaiWEBTaskProxyless": "akamai/akamai_web_task_proxyless.go",
+        "CloudFlare5STask": "cloudflare/cloudflare_5s_task.go",
+        "CloudFlareTurnstileTask": "cloudflare/cloudflare_turnstile_task.go",
+        "DataDomeTagsTaskProxyless": "datadome/datadome_tags_task_proxyless.go",
+        "DataDomeTaskProxyless": "datadome/datadome_task_proxyless.go",
+        "FunCaptchaClassification": "funcaptcha/funcaptcha_classification.go",
+        "FuncaptchaTaskProxyless": "funcaptcha/funcaptcha_task_proxyless.go",
+        "HCaptcha": "hcaptcha/hcaptcha.go",
+        "HCaptchaClassification": "hcaptcha/hcaptcha_classification.go",
+        "IncapsulaTaskProxyless": "incapsula/incapsula_task_proxyless.go",
+        "PerimeterX": "perimeterx/perimeter_x.go",
+        "ReCaptchaV2Classification": "recaptcha_v2/recaptcha_v2_classification.go",
+        "ReCaptchaV2EnterpriseTaskProxyless": "recaptcha_v2/recaptcha_v2_enterprise_task_proxyless.go",
+        "ReCaptchaV2SEnterpriseTaskProxyless": "recaptcha_v2/recaptcha_v2_s_enterprise_task_proxyless.go",
+        "ReCaptchaV2STaskProxyless": "recaptcha_v2/recaptcha_v2_s_task_proxyless.go",
+        "ReCaptchaV2TaskProxyless": "recaptcha_v2/recaptcha_v2_task_proxyless.go",
+        "ReCaptchaV2TaskProxylessS9": "recaptcha_v2/recaptcha_v2_task_proxyless_s9.go",
+        "ReCaptchaV3EnterpriseTaskProxyless": "recaptcha_v3/recaptcha_v3_enterprise_task_proxyless.go",
+        "ReCaptchaV3EnterpriseTaskProxylessS9": "recaptcha_v3/recaptcha_v3_enterprise_task_proxyless_s9.go",
+        "ReCaptchaV3TaskProxyless": "recaptcha_v3/recaptcha_v3_task_proxyless.go",
+        "ReCaptchaV3TaskProxylessS9": "recaptcha_v3/recaptcha_v3_task_proxyless_s9.go",
+        "TlsTask": "tls_forward/tls_task.go"
+      },
+      "topics": {
+        "client_setup": "client_setup.go",
+        "concurrency": "concurrency.go",
+        "logging_and_errors": "logging_and_errors.go",
+        "raw_usage": "raw_usage.go"
+      }
+    },
+    "java": {
+      "task_types": {
+        "AkamaiSBSDTaskProxyless": "akamai/AkamaiSBSDTaskProxyless.java",
+        "AkamaiWEBTaskProxyless": "akamai/AkamaiWEBTaskProxyless.java",
+        "CloudFlare5STask": "cloudflare/CloudFlare5STask.java",
+        "CloudFlareTurnstileTask": "cloudflare/CloudFlareTurnstileTask.java",
+        "DataDomeTagsTaskProxyless": "datadome/DataDomeTagsTaskProxyless.java",
+        "DataDomeTaskProxyless": "datadome/DataDomeTaskProxyless.java",
+        "FunCaptchaClassification": "funcaptcha/FunCaptchaClassification.java",
+        "FuncaptchaTaskProxyless": "funcaptcha/FuncaptchaTaskProxyless.java",
+        "HCaptcha": "hcaptcha/HCaptcha.java",
+        "HCaptchaClassification": "hcaptcha/HCaptchaClassification.java",
+        "IncapsulaTaskProxyless": "incapsula/IncapsulaTaskProxyless.java",
+        "PerimeterX": "perimeterx/PerimeterX.java",
+        "ReCaptchaV2Classification": "recaptchav2/ReCaptchaV2Classification.java",
+        "ReCaptchaV2EnterpriseTaskProxyless": "recaptchav2/ReCaptchaV2EnterpriseTaskProxyless.java",
+        "ReCaptchaV2SEnterpriseTaskProxyless": "recaptchav2/ReCaptchaV2SEnterpriseTaskProxyless.java",
+        "ReCaptchaV2STaskProxyless": "recaptchav2/ReCaptchaV2STaskProxyless.java",
+        "ReCaptchaV2TaskProxyless": "recaptchav2/ReCaptchaV2TaskProxyless.java",
+        "ReCaptchaV2TaskProxylessS9": "recaptchav2/ReCaptchaV2TaskProxylessS9.java",
+        "ReCaptchaV3EnterpriseTaskProxyless": "recaptchav3/ReCaptchaV3EnterpriseTaskProxyless.java",
+        "ReCaptchaV3EnterpriseTaskProxylessS9": "recaptchav3/ReCaptchaV3EnterpriseTaskProxylessS9.java",
+        "ReCaptchaV3TaskProxyless": "recaptchav3/ReCaptchaV3TaskProxyless.java",
+        "ReCaptchaV3TaskProxylessS9": "recaptchav3/ReCaptchaV3TaskProxylessS9.java",
+        "TlsTask": "tlsforward/TlsTask.java"
+      },
+      "topics": {
+        "client_setup": "ClientSetup.java",
+        "concurrency": "Concurrency.java",
+        "logging_and_errors": "LoggingAndErrors.java",
+        "raw_usage": "RawUsage.java"
+      }
+    },
+    "javascript": {
+      "task_types": {
+        "AkamaiSBSDTaskProxyless": "akamai/akamai-sbsd-task-proxyless.ts",
+        "AkamaiWEBTaskProxyless": "akamai/akamai-web-task-proxyless.ts",
+        "CloudFlare5STask": "cloudflare/cloudflare-5s-task.ts",
+        "CloudFlareTurnstileTask": "cloudflare/cloudflare-turnstile-task.ts",
+        "DataDomeTagsTaskProxyless": "datadome/datadome-tags-task-proxyless.ts",
+        "DataDomeTaskProxyless": "datadome/datadome-task-proxyless.ts",
+        "FunCaptchaClassification": "funcaptcha/funcaptcha-classification.ts",
+        "FuncaptchaTaskProxyless": "funcaptcha/funcaptcha-task-proxyless.ts",
+        "HCaptcha": "hcaptcha/hcaptcha.ts",
+        "HCaptchaClassification": "hcaptcha/hcaptcha-classification.ts",
+        "IncapsulaTaskProxyless": "incapsula/incapsula-task-proxyless.ts",
+        "PerimeterX": "perimeterx/perimeter-x.ts",
+        "ReCaptchaV2Classification": "recaptcha-v2/recaptcha-v2-classification.ts",
+        "ReCaptchaV2EnterpriseTaskProxyless": "recaptcha-v2/recaptcha-v2-enterprise-task-proxyless.ts",
+        "ReCaptchaV2SEnterpriseTaskProxyless": "recaptcha-v2/recaptcha-v2-s-enterprise-task-proxyless.ts",
+        "ReCaptchaV2STaskProxyless": "recaptcha-v2/recaptcha-v2-s-task-proxyless.ts",
+        "ReCaptchaV2TaskProxyless": "recaptcha-v2/recaptcha-v2-task-proxyless.ts",
+        "ReCaptchaV2TaskProxylessS9": "recaptcha-v2/recaptcha-v2-task-proxyless-s9.ts",
+        "ReCaptchaV3EnterpriseTaskProxyless": "recaptcha-v3/recaptcha-v3-enterprise-task-proxyless.ts",
+        "ReCaptchaV3EnterpriseTaskProxylessS9": "recaptcha-v3/recaptcha-v3-enterprise-task-proxyless-s9.ts",
+        "ReCaptchaV3TaskProxyless": "recaptcha-v3/recaptcha-v3-task-proxyless.ts",
+        "ReCaptchaV3TaskProxylessS9": "recaptcha-v3/recaptcha-v3-task-proxyless-s9.ts",
+        "TlsTask": "tls-forward/tls-task.ts"
+      },
+      "topics": {
+        "client_setup": "client-setup.ts",
+        "concurrency": "concurrency.ts",
+        "custom_parameters": "custom-parameters.ts",
+        "logging_and_errors": "logging-and-errors.ts",
+        "raw_usage": "raw-usage.ts"
+      }
+    },
+    "python": {
+      "task_types": {
+        "AkamaiSBSDTaskProxyless": "akamai/akamai_sbsd_task_proxyless.py",
+        "AkamaiWEBTaskProxyless": "akamai/akamai_web_task_proxyless.py",
+        "CloudFlare5STask": "cloudflare/cloudflare_5s_task.py",
+        "CloudFlareTurnstileTask": "cloudflare/cloudflare_turnstile_task.py",
+        "DataDomeTagsTaskProxyless": "datadome/datadome_tags_task_proxyless.py",
+        "DataDomeTaskProxyless": "datadome/datadome_task_proxyless.py",
+        "FunCaptchaClassification": "funcaptcha/funcaptcha_classification.py",
+        "FuncaptchaTaskProxyless": "funcaptcha/funcaptcha_task_proxyless.py",
+        "HCaptcha": "hcaptcha/hcaptcha.py",
+        "HCaptchaClassification": "hcaptcha/hcaptcha_classification.py",
+        "IncapsulaTaskProxyless": "incapsula/incapsula_task_proxyless.py",
+        "PerimeterX": "perimeterx/perimeter_x.py",
+        "ReCaptchaV2Classification": "recaptcha_v2/recaptcha_v2_classification.py",
+        "ReCaptchaV2EnterpriseTaskProxyless": "recaptcha_v2/recaptcha_v2_enterprise_task_proxyless.py",
+        "ReCaptchaV2SEnterpriseTaskProxyless": "recaptcha_v2/recaptcha_v2_s_enterprise_task_proxyless.py",
+        "ReCaptchaV2STaskProxyless": "recaptcha_v2/recaptcha_v2_s_task_proxyless.py",
+        "ReCaptchaV2TaskProxyless": "recaptcha_v2/recaptcha_v2_task_proxyless.py",
+        "ReCaptchaV2TaskProxylessS9": "recaptcha_v2/recaptcha_v2_task_proxyless_s9.py",
+        "ReCaptchaV3EnterpriseTaskProxyless": "recaptcha_v3/recaptcha_v3_enterprise_task_proxyless.py",
+        "ReCaptchaV3EnterpriseTaskProxylessS9": "recaptcha_v3/recaptcha_v3_enterprise_task_proxyless_s9.py",
+        "ReCaptchaV3TaskProxyless": "recaptcha_v3/recaptcha_v3_task_proxyless.py",
+        "ReCaptchaV3TaskProxylessS9": "recaptcha_v3/recaptcha_v3_task_proxyless_s9.py",
+        "TlsTask": "tls_forward/tls_task.py"
+      },
+      "topics": {
+        "async_client_task": "async_client_task.py",
+        "blocking_client_task": "blocking_client_task.py",
+        "concurrency": "concurrency.py",
+        "logging_and_errors": "logging_and_errors.py",
+        "raw_usage": "raw_usage.py"
+      }
+    },
+    "rust": {
+      "task_types": {
+        "AkamaiSBSDTaskProxyless": "akamai_sbsd_task_proxyless.rs",
+        "AkamaiWEBTaskProxyless": "akamai_web_task_proxyless.rs",
+        "CloudFlare5STask": "cloud_flare_5s_task.rs",
+        "CloudFlareTurnstileTask": "cloud_flare_turnstile_task.rs",
+        "DataDomeTagsTaskProxyless": "datadome_tags_task_proxyless.rs",
+        "DataDomeTaskProxyless": "datadome_task_proxyless.rs",
+        "FunCaptchaClassification": "funcaptcha_classification.rs",
+        "FuncaptchaTaskProxyless": "funcaptcha_task_proxyless.rs",
+        "HCaptcha": "hcaptcha.rs",
+        "HCaptchaClassification": "hcaptcha_classification.rs",
+        "IncapsulaTaskProxyless": "incapsula_task_proxyless.rs",
+        "PerimeterX": "perimeter_x.rs",
+        "ReCaptchaV2Classification": "recaptcha_v2_classification.rs",
+        "ReCaptchaV2EnterpriseTaskProxyless": "recaptcha_v2_enterprise_task_proxyless.rs",
+        "ReCaptchaV2SEnterpriseTaskProxyless": "recaptcha_v2_s_enterprise_task_proxyless.rs",
+        "ReCaptchaV2STaskProxyless": "recaptcha_v2_s_task_proxyless.rs",
+        "ReCaptchaV2TaskProxyless": "recaptcha_v2_task_proxyless.rs",
+        "ReCaptchaV2TaskProxylessS9": "recaptcha_v2_task_proxyless_s9.rs",
+        "ReCaptchaV3EnterpriseTaskProxyless": "recaptcha_v3_enterprise_task_proxyless.rs",
+        "ReCaptchaV3EnterpriseTaskProxylessS9": "recaptcha_v3_enterprise_task_proxyless_s9.rs",
+        "ReCaptchaV3TaskProxyless": "recaptcha_v3_task_proxyless.rs",
+        "ReCaptchaV3TaskProxylessS9": "recaptcha_v3_task_proxyless_s9.rs",
+        "TlsTask": "tls_task.rs"
+      },
+      "topics": {
+        "async_client_task": "async_client_task.rs",
+        "blocking_client_task": "blocking_client_task.rs",
+        "concurrency": "concurrency.rs",
+        "logging_and_errors": "logging_and_errors.rs",
+        "raw_usage": "raw_usage.rs"
+      }
+    }
+  },
+  "sources": {
+    "go": {
+      "commit": "486334d",
+      "examples_dir": "examples",
+      "ref": "v0.1.2",
+      "repository": "https://github.com/EZXLabs/ezcapsolver-go"
+    },
+    "java": {
+      "commit": "d5a7ea7",
+      "examples_dir": "src/main/java/com/ezxlabs/ezcapsolver/examples",
+      "ref": "v0.1.1",
+      "repository": "https://github.com/EZXLabs/ezcapsolver-java"
+    },
+    "javascript": {
+      "commit": "a62c926",
+      "examples_dir": "examples",
+      "ref": "v0.1.2",
+      "repository": "https://github.com/EZXLabs/ezcapsolver-js"
+    },
+    "python": {
+      "commit": "a7c42e0",
+      "examples_dir": "examples",
+      "ref": "v0.1.2",
+      "repository": "https://github.com/EZXLabs/ezcapsolver-py"
+    },
+    "rust": {
+      "commit": "7e98fd1",
+      "examples_dir": "examples",
+      "ref": "v0.1.0",
+      "repository": "https://github.com/EZXLabs/ezcapsolver-rs"
+    }
+  }
+}

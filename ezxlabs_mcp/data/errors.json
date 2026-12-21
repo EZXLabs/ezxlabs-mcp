@@ -1,0 +1,413 @@
+{
+  "captcha": {
+    "ERROR_REQUEST_PARAMETERS": {
+      "category": "INVALID_PARAMS",
+      "http_status": 400,
+      "meaning": "The request parameters failed validation.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Fix the fields listed in field_errors (paths such as task.websiteKey) and submit again. get_task_schema shows the expected parameters."
+    },
+    "ERROR_TASK_TYPE_NOT_SUPPORTED": {
+      "category": "INVALID_PARAMS",
+      "http_status": 500,
+      "meaning": "The task type is not supported.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check the spelling with list_task_types."
+    },
+    "ERROR_TASK_TYPE_NOT_ALLOWED": {
+      "category": "INVALID_PARAMS",
+      "http_status": 500,
+      "meaning": "The task type is not served on this endpoint (synchronous or polling).",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Use solve_task, which picks the right endpoint. create_task only accepts polling task types."
+    },
+    "ERROR_TASK_TYPE_NOT_AVAILABLE": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 500,
+      "meaning": "The task type is currently unavailable.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Try again later, or use another task type of the same family."
+    },
+    "ERROR_KEY_DOES_NOT_EXIST": {
+      "category": "AUTH_FAILED",
+      "http_status": 500,
+      "meaning": "The API key does not exist.",
+      "retryable": false,
+      "ban_risk": true,
+      "next_steps": "Stop sending requests and check EZCAPSOLVER_API_KEY in the MCP server configuration. 30 such errors within one minute block the key for a few minutes. Call get_balance after fixing it."
+    },
+    "ERROR_KEY_NOT_AVAILABLE": {
+      "category": "AUTH_FAILED",
+      "http_status": 500,
+      "meaning": "The API key exists but cannot be used.",
+      "retryable": false,
+      "ban_risk": true,
+      "next_steps": "Stop sending requests and check the key's status in the EzCaptcha dashboard. 30 such errors within one minute block the key for a few minutes."
+    },
+    "ERROR_ZERO_BALANCE": {
+      "category": "INSUFFICIENT_BALANCE",
+      "http_status": 500,
+      "meaning": "The balance or quota is used up.",
+      "retryable": false,
+      "ban_risk": true,
+      "next_steps": "Stop creating tasks and top up in the EzCaptcha dashboard, then call get_balance to resume. 30 such errors within one minute block the key for a few minutes."
+    },
+    "ERROR_PACKAGE_NOT_EXIST": {
+      "category": "NOT_ALLOWED",
+      "http_status": 500,
+      "meaning": "The account has no plan for this request.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check the account's plan in the EzCaptcha dashboard."
+    },
+    "ERROR_PACKAGE_TASK_TYPE_NOT_SUPPORTED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 500,
+      "meaning": "The account's plan does not include this task type.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Use a task type the plan includes, or change the plan in the dashboard."
+    },
+    "ERROR_SUBSCRIPTION_EXPIRED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 500,
+      "meaning": "The subscription has expired.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Renew the subscription in the EzCaptcha dashboard."
+    },
+    "ERROR_WEBSITE_NOT_ALLOWED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 500,
+      "meaning": "The website is not allowed for this account or plan.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check which websites the plan covers, or contact support."
+    },
+    "ERROR_REQUEST_PROXY_MISSING": {
+      "category": "PROXY_ERROR",
+      "http_status": 500,
+      "meaning": "The plan requires a proxy for this task, but none was given.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Pass params.proxy, pass ezproxy_credential_id to generate one from EzProxy, or set use_default_proxy=true after configuring EZXLABS_MCP_PROXY. get_task_schema shows the proxy format."
+    },
+    "ERROR_TASK_NOT_EXIST": {
+      "category": "NOT_FOUND",
+      "http_status": 500,
+      "meaning": "The task does not exist, or its result has expired.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Results are kept for 5 minutes after the task is created. Check the task_id; if it expired, create a new task."
+    },
+    "ERROR_REQUEST_LIMIT": {
+      "category": "RATE_LIMITED",
+      "http_status": 429,
+      "meaning": "Too many requests.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Wait a few seconds before the next request. While waiting for a task, keep polling the same task_id; it is still being solved."
+    },
+    "ERROR_REQUEST_BANNED": {
+      "category": "RATE_LIMITED",
+      "http_status": 429,
+      "meaning": "The key is temporarily blocked, usually after repeated invalid-key or zero-balance errors.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Wait 1 to 3 minutes and fix the cause before sending more requests. A task that was already created keeps being solved."
+    },
+    "ERROR_SERVICE_UNAVAILABLE": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 503,
+      "meaning": "No worker is available for synchronous tasks right now.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry shortly. Failed tasks are not charged."
+    },
+    "ERROR_SERVICE_TIMEOUT": {
+      "category": "TIMEOUT",
+      "http_status": 504,
+      "meaning": "The synchronous worker did not answer in time.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry. Failed and timed-out tasks are not charged."
+    },
+    "ERROR_INTERNAL_SERVER_ERROR": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 500,
+      "meaning": "The service hit an internal error.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry once after a short wait. If it keeps failing, stop and contact support with the request_id."
+    },
+    "ERROR_NOT_FOUND": {
+      "category": "INTERNAL",
+      "http_status": 404,
+      "meaning": "The API path does not exist.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check EZXLABS_MCP_ASYNC_BASE_URL and EZXLABS_MCP_SYNC_BASE_URL if they are set; otherwise report an issue."
+    },
+    "ERROR_REQUEST_METHOD": {
+      "category": "INTERNAL",
+      "http_status": 405,
+      "meaning": "The HTTP method is not supported.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "This points to a bug in the client. Please report an issue."
+    },
+    "ERROR_CONTENT_TYPE_ERROR": {
+      "category": "INTERNAL",
+      "http_status": 415,
+      "meaning": "The request content type is not supported.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "This points to a bug in the client. Please report an issue."
+    }
+  },
+  "ezproxy": {
+    "ERROR_REQUEST_PARAMETERS": {
+      "category": "INVALID_PARAMS",
+      "http_status": 400,
+      "meaning": "The request parameters or JSON are invalid.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Fix the fields listed in field_errors; otherwise check field names, enum values and IDs."
+    },
+    "ERROR_UNAUTHORIZED": {
+      "category": "AUTH_FAILED",
+      "http_status": 401,
+      "meaning": "The EzProxy API key is missing, invalid or was reset.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check EZPROXY_API_KEY in the MCP server configuration. It is the 38-character key from the EzProxy console, not the CAPTCHA key."
+    },
+    "ERROR_ACCOUNT_INACTIVE": {
+      "category": "NOT_ALLOWED",
+      "http_status": 403,
+      "meaning": "The EzProxy account is not activated.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Activate the account or contact support."
+    },
+    "ERROR_ACCOUNT_BANNED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 403,
+      "meaning": "The EzProxy account is banned.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Contact support about the account status."
+    },
+    "ERROR_SUBSCRIPTION_DISABLED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 403,
+      "meaning": "The subscription is frozen.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Resolve the subscription status in the console first."
+    },
+    "ERROR_NOT_FOUND": {
+      "category": "INTERNAL",
+      "http_status": 404,
+      "meaning": "The API path does not exist.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Check EZXLABS_MCP_EZPROXY_BASE_URL if it is set; otherwise report an issue."
+    },
+    "ERROR_SUBSCRIPTION_NOT_FOUND": {
+      "category": "NOT_FOUND",
+      "http_status": 404,
+      "meaning": "The subscription does not exist or belongs to another account.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Get the subscription ID again from proxy_list_subscriptions."
+    },
+    "ERROR_CREDENTIAL_NOT_FOUND": {
+      "category": "NOT_FOUND",
+      "http_status": 404,
+      "meaning": "The credential does not exist, was deleted, or belongs to another account.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Get the credential ID again from proxy_list_subscriptions."
+    },
+    "ERROR_METHOD_NOT_ALLOWED": {
+      "category": "INTERNAL",
+      "http_status": 405,
+      "meaning": "The HTTP method is not supported for this path.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "This points to a bug in the client. Please report an issue."
+    },
+    "ERROR_NOT_ACCEPTABLE": {
+      "category": "INTERNAL",
+      "http_status": 406,
+      "meaning": "The request does not accept JSON.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "This points to a bug in the client. Please report an issue."
+    },
+    "ERROR_CREDENTIAL_SLOT_EXCEEDED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 409,
+      "meaning": "The subscription has no free credential slot.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Delete credentials that are no longer needed; disabling one does not free its slot."
+    },
+    "ERROR_OPERATION_IN_PROGRESS": {
+      "category": "CONFLICT",
+      "http_status": 409,
+      "meaning": "Another change to the same resource is still being processed.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry shortly and avoid concurrent changes to the same resource."
+    },
+    "ERROR_SOURCE_IP_WHITELIST_LIMIT": {
+      "category": "LIMIT_REACHED",
+      "http_status": 409,
+      "meaning": "The source IP whitelist already has 20 entries.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Remove unused addresses before adding new ones."
+    },
+    "ERROR_TARGET_DOMAIN_WHITELIST_LIMIT": {
+      "category": "LIMIT_REACHED",
+      "http_status": 409,
+      "meaning": "The target domain whitelist already has 20 entries.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Remove unused domains before adding new ones."
+    },
+    "ERROR_PLAN_PROTOCOL_NOT_INCLUDED": {
+      "category": "NOT_ALLOWED",
+      "http_status": 409,
+      "meaning": "The plan does not include the requested protocol.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Use a protocol listed in the subscription's allow_protocols."
+    },
+    "ERROR_TOO_MANY_REQUESTS": {
+      "category": "RATE_LIMITED",
+      "http_status": 429,
+      "meaning": "Too many requests to the EzProxy API.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Limits count per API key and per endpoint, and the response carries no Retry-After. Usage queries allow 1 call per second; listing subscriptions and changing or deleting credentials 30 per minute; creating credentials, generating connection strings and changing whitelists 60 per minute. Wait accordingly before retrying."
+    },
+    "ERROR_CREDENTIAL_CREATE_FAILED": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 500,
+      "meaning": "The credential could not be created.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "List the subscriptions to check whether the credential exists before trying again."
+    },
+    "ERROR_INTERNAL": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 500,
+      "meaning": "The EzProxy service failed to process the request.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Read requests can be retried later; check the result before repeating a change. If it persists, contact support with the request_id."
+    }
+  },
+  "ezproxy_connection": {
+    "EZP_QUOTA_DENIED": {
+      "category": "INSUFFICIENT_BALANCE",
+      "http_status": 429,
+      "meaning": "The proxy traffic quota is used up.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "This is not a temporary rate limit: check the remaining traffic and the expiry date, then renew the plan instead of retrying."
+    },
+    "EZP_CONNECT_FAILED": {
+      "category": "PROXY_ERROR",
+      "http_status": 502,
+      "meaning": "The upstream connection, authentication or handshake failed.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry a few times. Reconnecting can change the exit IP or the session; do not automatically replay requests that change state."
+    },
+    "EZP_CONNECT_TIMEOUT": {
+      "category": "PROXY_ERROR",
+      "http_status": 504,
+      "meaning": "Connecting upstream or opening the tunnel to the target timed out.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Retry a limited number of times. Reconnecting can change the exit IP or the session; do not automatically replay requests that change state."
+    },
+    "EZP_POOL_NO_CANDIDATE": {
+      "category": "PROXY_ERROR",
+      "http_status": 503,
+      "meaning": "No exit node matches the request conditions.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Back off before retrying, or relax the conditions such as the country. Reconnecting can change the exit IP or the session; do not automatically replay requests that change state."
+    },
+    "EZP_RUNTIME_UNAVAILABLE": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 503,
+      "meaning": "A service the proxy gateway needs is unavailable.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Back off and retry later."
+    },
+    "EZP_CONFIG_UNAVAILABLE": {
+      "category": "UPSTREAM_UNAVAILABLE",
+      "http_status": 503,
+      "meaning": "The configuration the proxy gateway needs is unavailable.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Back off and retry later."
+    },
+    "EZP_TARGET_CONNECT_FAILED": {
+      "category": "PROXY_ERROR",
+      "http_status": 502,
+      "meaning": "The proxy connected upstream, but connecting to the target failed.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Check the target host and port, then retry. Reconnecting can change the exit IP or the session; do not automatically replay requests that change state."
+    }
+  },
+  "mcp": {
+    "LIMIT_REACHED": {
+      "category": "LIMIT_REACHED",
+      "meaning": "A spending guardrail of this MCP server stopped the call; nothing was sent or charged.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Wait as the message says, or ask the user whether to raise EZXLABS_MCP_MAX_TASKS, EZXLABS_MCP_MAX_TASKS_PER_MINUTE or EZXLABS_MCP_MAX_CONCURRENCY."
+    },
+    "NOT_CONFIGURED": {
+      "category": "NOT_CONFIGURED",
+      "meaning": "A key or setting this tool needs is missing from the server configuration.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Ask the user to add the variable named in the message to this MCP server's env in the client configuration, then restart the server. Never ask for the key in the chat."
+    },
+    "UNKNOWN_TASK_TYPE": {
+      "category": "UNKNOWN_TASK_TYPE",
+      "meaning": "The task type name is not known to this server.",
+      "retryable": false,
+      "ban_risk": false,
+      "next_steps": "Use one of the suggested names, or call list_task_types."
+    },
+    "TIMEOUT": {
+      "category": "TIMEOUT",
+      "meaning": "Waiting for a task stopped before it finished; the task itself may still succeed.",
+      "retryable": true,
+      "ban_risk": false,
+      "next_steps": "Do not create a new task. Call get_task_result with the task_id within 5 minutes of the task's creation."
+    }
+  },
+  "task_failed": {
+    "category": "TASK_FAILED",
+    "meaning": "The worker could not solve the task. Its error code is not one of the documented API codes.",
+    "retryable": true,
+    "ban_risk": false,
+    "next_steps": "Failed tasks are not charged. Check the parameters against the page (site key, page URL, action, invisible mode, enterprise flavour) and the proxy, then create a new task."
+  }
+}
