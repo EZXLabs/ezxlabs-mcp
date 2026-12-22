@@ -8,8 +8,10 @@ import {
   splitSections,
 } from "../src/docs.ts";
 import { ToolError } from "../src/errors.ts";
+import { buildServer } from "../src/server.ts";
+import { Settings } from "../src/settings.ts";
 import { PAGE, SITEMAP } from "./fixtures/docs-page.ts";
-import { FakeFetch, text } from "./helpers.ts";
+import { call, errorOf, FakeFetch, structured, text, withClient } from "./helpers.ts";
 
 const DOCS = "https://docs.ezxlabs.com";
 
@@ -167,4 +169,62 @@ it.each([
 
 it("accepts docs URLs with a port or mixed case", () => {
   requireDocsUrl("https://Docs.EZXLabs.com:443/docs/captcha/api");
+});
+
+it("serves pages, sections and errors through get_docs", async () => {
+  const fake = new FakeFetch()
+    .on("GET", `${DOCS}/sitemap-0.xml`, text(SITEMAP))
+    .on("GET", `${DOCS}/docs/captcha/api/recaptcha-v2`, text(PAGE));
+  vi.stubGlobal("fetch", fake.fetch);
+
+  await withClient(buildServer(Settings.fromEnv({})), async (client) => {
+    const listing = structured(await call(client, "get_docs"));
+    const byType = structured(await call(client, "get_docs", { page: "ReCaptchaV2TaskProxyless" }));
+    const section = structured(
+      await call(client, "get_docs", { page: "recaptcha-v2", section: "body", limit: 500 }),
+    );
+    const badSection = errorOf(
+      await call(client, "get_docs", { page: "recaptcha-v2", section: "nope" }),
+    );
+    const foreign = errorOf(
+      await call(client, "get_docs", { page: "https://evil.example.com/docs" }),
+    );
+    const noPage = errorOf(await call(client, "get_docs", { page: "HCaptchaClassification" }));
+
+    expect(listing["pages"]).toContainEqual({ page: "proxy", url: `${DOCS}/docs/proxy` });
+    expect(byType["title"]).toBe("ReCaptcha v2 Task API");
+    expect(String(section["content"]).startsWith("## Body parameters")).toBe(true);
+    expect(badSection["code"]).toBe("NOT_FOUND");
+    expect(foreign["code"]).toBe("INVALID_PARAMS");
+    expect(noPage["code"]).toBe("NOT_FOUND");
+  });
+});
+
+it("paginates long pages in get_docs", async () => {
+  const paragraphs = Array.from(
+    { length: 80 },
+    (_, index) => `<p>Paragraph ${index} ${"x".repeat(40)}</p>`,
+  ).join("");
+  const longPage = `<article><h1>Long page</h1>${paragraphs}</article>`;
+  const fake = new FakeFetch()
+    .on("GET", `${DOCS}/sitemap-0.xml`, text(SITEMAP))
+    .on("GET", `${DOCS}/docs/captcha/api/recaptcha-v2`, text(longPage));
+  vi.stubGlobal("fetch", fake.fetch);
+
+  await withClient(buildServer(Settings.fromEnv({})), async (client) => {
+    const first = structured(await call(client, "get_docs", { page: "recaptcha-v2", limit: 500 }));
+    const rest = structured(
+      await call(client, "get_docs", {
+        page: "recaptcha-v2",
+        limit: 500,
+        offset: (first["next_offset"] as number | null) ?? 0,
+      }),
+    );
+
+    const markdown = htmlToMarkdown(longPage);
+    expect(first["total_chars"]).toBe(markdown.length);
+    expect(markdown.length).toBeGreaterThan(1000);
+    expect(first["next_offset"]).toBe(500);
+    expect(`${first["content"]}${rest["content"]}`).toBe(markdown.slice(0, 1000));
+  });
 });

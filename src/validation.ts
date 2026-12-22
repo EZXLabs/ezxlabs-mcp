@@ -11,6 +11,7 @@
 
 import type { FieldSpec, JsonSchema, ProxyFormat, TaskSpec } from "./catalog.ts";
 import { getCloseMatches } from "./difflib.ts";
+import { pyRepr } from "./python.ts";
 import { isPlainObject } from "./redact.ts";
 import { urlsplit } from "./urls.ts";
 
@@ -259,16 +260,4 @@ function unknownFields(spec: TaskSpec, params: Readonly<Record<string, unknown>>
     );
   }
   return issues;
-}
-
-/** Render a value like Python's `repr()` for the strings, numbers and booleans in messages. */
-export function pyRepr(value: unknown): string {
-  if (typeof value === "string") {
-    const quote = value.includes("'") && !value.includes('"') ? '"' : "'";
-    const escaped = value.replaceAll("\\", "\\\\").replaceAll(quote, `\\${quote}`);
-    return `${quote}${escaped}${quote}`;
-  }
-  if (typeof value === "boolean") return value ? "True" : "False";
-  if (value === null || value === undefined) return "None";
-  return String(value);
 }

@@ -11,6 +11,9 @@ import {
   readExample,
 } from "../src/examples.ts";
 import { DATA_DIR } from "../src/paths.ts";
+import { buildServer } from "../src/server.ts";
+import { Settings } from "../src/settings.ts";
+import { call, errorOf, structured, withClient } from "./helpers.ts";
 
 /** Every file name below a directory, lowercased. */
 function fileNames(directory: string): string[] {
@@ -74,4 +77,30 @@ it("maps language aliases and gives install commands", () => {
   expect(installInstructions("python")).toBe("pip install ezcapsolver-py");
   const version = loadIndex().sources.java.ref.replace(/^v/, "");
   expect(installInstructions("java")).toContain(`<version>${version}</version>`);
+});
+
+it("serves examples through get_sdk_example", async () => {
+  await withClient(buildServer(Settings.fromEnv({})), async (client) => {
+    const example = structured(
+      await call(client, "get_sdk_example", { language: "python", task_type: "hcaptcha" }),
+    );
+    const topic = structured(
+      await call(client, "get_sdk_example", { language: "rs", topic: "Raw usage" }),
+    );
+    const listing = structured(await call(client, "get_sdk_example", { language: "java" }));
+    const badLanguage = errorOf(
+      await call(client, "get_sdk_example", { language: "cobol", topic: "x" }),
+    );
+    const badTopic = errorOf(
+      await call(client, "get_sdk_example", { language: "go", topic: "magic" }),
+    );
+
+    expect(example["task_type"]).toBe("HCaptcha");
+    expect(String(example["code"])).toContain("ezcapsolver");
+    expect(String(example["source_url"]).endsWith(String(example["file"]))).toBe(true);
+    expect(topic["topic"]).toBe("raw_usage");
+    expect(listing["task_types"]).toHaveLength(23);
+    expect(badLanguage["code"]).toBe("INVALID_PARAMS");
+    expect(String(badTopic["message"])).toContain("client_setup");
+  });
 });

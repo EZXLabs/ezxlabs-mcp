@@ -83,18 +83,19 @@ export interface ToolErrorPayload {
 /**
  * The exception a tool throws to report a failure.
  *
- * Its message is the JSON error object, which the MCP SDK turns into the text
- * of an error result.
+ * Its message is the text of the MCP error result: the JSON error object
+ * when built with {@link toolError}.
  */
 export class ToolError extends Error {
   override name = "ToolError";
-  /** The error object carried by the message. */
-  readonly error: ToolErrorPayload;
 
-  /** Wrap an error object; the message is its JSON form. */
-  constructor(error: ToolErrorPayload) {
-    super(JSON.stringify({ error }));
-    this.error = error;
+  /** The error object, when the message is the JSON shape tools return. */
+  get error(): ToolErrorPayload | undefined {
+    try {
+      return (JSON.parse(this.message) as { error?: ToolErrorPayload }).error;
+    } catch {
+      return undefined;
+    }
   }
 }
 
@@ -119,7 +120,7 @@ export function toolError(
   for (const [key, value] of Object.entries(extra)) {
     if (value !== undefined && value !== null) error[key] = value;
   }
-  return new ToolError(error);
+  return new ToolError(JSON.stringify({ error }));
 }
 
 let reference: ErrorReference | undefined;
