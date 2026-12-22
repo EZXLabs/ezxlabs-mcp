@@ -116,7 +116,8 @@ jobs:
     permissions:
       contents: read
     env:
-      MCP_PUBLISHER_VERSION: v1.8.1
+      # Needs a release that reads MCP_PRIVATE_KEY from the environment (v1.8.1 does not).
+      MCP_PUBLISHER_VERSION: v1.8.41
     steps:
       - uses: actions/checkout@v7
 
