@@ -141,7 +141,7 @@ def test_explain_code_and_suggestions() -> None:
 
     assert [meaning["api"] for meaning in meanings] == ["captcha"]
     assert explain_code("ERROR_NOPE") == []
-    assert "ERROR_ZERO_BALANCE" in suggest_codes("ERROR_ZERO_BALANSE")
+    assert "ERROR_ZERO_BALANCE" in suggest_codes("ERROR_ZERO_BALANSE")  # spellchecker:disable-line
 
 
 def test_codes_shared_by_both_apis_have_both_meanings() -> None:
