@@ -1,0 +1,85 @@
+{
+  "name": "ezxlabs-mcp",
+  "version": "0.1.0",
+  "description": "Official EZXLabs MCP server: let AI agents solve CAPTCHAs with EzCaptchaSolver and manage EzProxy proxies.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "ezxlabs",
+    "ezcapsolver",
+    "ezproxy",
+    "model-context-protocol",
+    "ai-agent",
+    "captcha",
+    "captcha-solver",
+    "recaptcha",
+    "hcaptcha",
+    "turnstile",
+    "cloudflare",
+    "funcaptcha",
+    "datadome",
+    "akamai",
+    "perimeterx",
+    "incapsula",
+    "residential-proxy",
+    "claude",
+    "cursor"
+  ],
+  "homepage": "https://ezxlabs.com",
+  "bugs": {
+    "url": "https://github.com/EZXLabs/ezxlabs-mcp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EZXLabs/ezxlabs-mcp.git"
+  },
+  "license": "Apache-2.0",
+  "author": "EZXLabs <admin@ezxlabs.com>",
+  "mcpName": "com.ezxlabs/ezxlabs-mcp",
+  "type": "module",
+  "bin": {
+    "ezxlabs-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@10.13.1",
+  "scripts": {
+    "build": "tsdown src/cli.ts --format esm --platform node --target node22 --sourcemap --clean",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "lint": "biome check --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "verify:package": "publint",
+    "generate:catalog": "node scripts/generate-catalog.ts",
+    "sync:examples": "node scripts/sync-examples.ts",
+    "start": "node dist/cli.js",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ezcapsolver-js": "^0.1.2",
+    "htmlparser2": "^12.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.13",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.20.2",
+    "@vitest/coverage-v8": "^5.0.5",
+    "publint": "^0.3.24",
+    "tsdown": "^0.23.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.5"
+  }
+}

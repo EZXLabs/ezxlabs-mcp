@@ -8,14 +8,13 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{yml,yaml}]
+# Biome formats TypeScript and JSON with two spaces. Anything else here would
+# just be undone on the next save.
+[*.{ts,js,mjs,cjs,json,jsonc}]
 indent_size = 2
 
-[*.{json,toml}]
+[*.{toml,yml,yaml}]
 indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
-
-[Makefile]
-indent_style = tab

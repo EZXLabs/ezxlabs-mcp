@@ -1,0 +1,869 @@
+{
+  "instructions": "EzCapSolver solves CAPTCHAs through the EzCaptcha API.\n- Look up the task type and its parameters first (list_task_types, get_task_schema), then call solve_task.\n- Never ask the user to paste an API key, a proxy password or a proxy connection string into the chat. Keys are configured as environment variables, and secrets can be written to a file instead.\n- Use a result the way its binding_requirements say (same IP, User-Agent or TLS fingerprint), use tokens in the same page session, and check that the website accepted them: page_acceptance is always \"unknown\".\n- Only successful tasks are charged; failed and timed-out tasks are refunded. If waiting fails, recover the result with get_task_result instead of creating a new task.\n",
+  "prompts": [
+    {
+      "arguments": [],
+      "description": "Check the keys, the balance and the available task types.",
+      "name": "check_setup",
+      "title": "Check the EZXLabs MCP setup"
+    },
+    {
+      "arguments": [
+        {
+          "description": "URL of the page with the CAPTCHA.",
+          "name": "url",
+          "required": true
+        },
+        {
+          "description": "Anything known about the CAPTCHA or the page.",
+          "name": "hints",
+          "required": false
+        }
+      ],
+      "description": "Identify, solve and apply the CAPTCHA on a page with a browser tool.",
+      "name": "solve_captcha_on_page",
+      "title": "Solve the CAPTCHA on a page"
+    },
+    {
+      "arguments": [
+        {
+          "description": "python, go, javascript (TypeScript), rust or java.",
+          "name": "language",
+          "required": true
+        },
+        {
+          "description": "Task type, if already known.",
+          "name": "task_type",
+          "required": false
+        }
+      ],
+      "description": "Write integration code with the official EzCapSolver SDK.",
+      "name": "integrate_into_project",
+      "title": "Add CAPTCHA solving to this project"
+    },
+    {
+      "arguments": [
+        {
+          "description": "An error code such as ERROR_ZERO_BALANCE, or a task ID.",
+          "name": "error_code_or_task_id",
+          "required": true
+        }
+      ],
+      "description": "Explain an error code or check a task, then suggest a fix.",
+      "name": "diagnose_failure",
+      "title": "Diagnose a failed task"
+    }
+  ],
+  "resource_templates": [
+    {
+      "description": "One topic of the guide: overview, identify, parameters, apply, troubleshooting, integration.",
+      "mimeType": "text/markdown",
+      "name": "guide-topic",
+      "title": "EzCapSolver guide topic",
+      "uriTemplate": "ezcapsolver://guide/{topic}"
+    },
+    {
+      "description": "Parameters, example and result fields of one task type, as JSON.",
+      "mimeType": "application/json",
+      "name": "task-schema",
+      "title": "Task type schema",
+      "uriTemplate": "ezcapsolver://tasks/{task_type}"
+    },
+    {
+      "description": "Install command and available examples of one SDK language.",
+      "mimeType": "text/markdown",
+      "name": "sdk",
+      "title": "SDK quick reference",
+      "uriTemplate": "ezcapsolver://sdk/{language}"
+    }
+  ],
+  "resources": [
+    {
+      "description": "How to identify a CAPTCHA, fill in its parameters, solve it and use it.",
+      "mimeType": "text/markdown",
+      "name": "guide",
+      "title": "EzCapSolver agent guide",
+      "uri": "ezcapsolver://guide"
+    },
+    {
+      "description": "Every documented EzCaptcha, EzProxy and server error code, as JSON.",
+      "mimeType": "application/json",
+      "name": "errors",
+      "title": "Error code reference",
+      "uri": "ezcapsolver://errors"
+    },
+    {
+      "description": "Where and how the service may be used.",
+      "mimeType": "text/markdown",
+      "name": "acceptable-use",
+      "title": "Acceptable use policy",
+      "uri": "ezcapsolver://policy/acceptable-use"
+    }
+  ],
+  "tools": [
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the CAPTCHA task types EzCaptcha can solve. Each entry has the family, a one-line summary, whether it runs synchronously or is polled, whether it takes a proxy, how the result is bound to the solving environment, the result fields and the documentation URL. Free, read-only, no API key needed. Call get_task_schema next for the exact parameters.",
+      "inputSchema": {
+        "properties": {
+          "include_hidden": {
+            "default": false,
+            "description": "Also list internal types that are not meant to be called directly.",
+            "type": "boolean"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only list types whose name or family contains this text, for example 'recaptcha v3', 'turnstile' or 'classification'."
+          }
+        },
+        "type": "object"
+      },
+      "name": "list_task_types",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "List CAPTCHA task types"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return the parameters of one task type as JSON Schema (wire field names exactly as in the API docs, with types, defaults and descriptions), example params, the result fields and usage notes. Pass `params` to check them before calling solve_task: missing or mistyped fields, malformed proxies and misspelled names are reported with fixes. Free, read-only, nothing is sent to the API.",
+      "inputSchema": {
+        "properties": {
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Optional parameters to check, keyed by API field name."
+          },
+          "task_type": {
+            "description": "Task type name, such as 'ReCaptchaV2TaskProxyless'. Case-insensitive.",
+            "type": "string"
+          }
+        },
+        "required": ["task_type"],
+        "type": "object"
+      },
+      "name": "get_task_schema",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Get task parameters"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Explain an error code: what it means, whether retrying helps, whether it risks getting the key temporarily blocked, and what to do next. Accepts EzCaptcha API codes (ERROR_...), EzProxy codes and the codes of this server's tool errors. Failed tasks are never charged. Free, read-only.",
+      "inputSchema": {
+        "properties": {
+          "code": {
+            "description": "Error code, such as 'ERROR_ZERO_BALANCE' or 'LIMIT_REACHED'.",
+            "type": "string"
+          }
+        },
+        "required": ["code"],
+        "type": "object"
+      },
+      "name": "explain_error",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Explain an error code"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the EzCapSolver agent guide: how to identify a CAPTCHA, find its parameters, use the result on the page, troubleshoot failures and write integration code. The same content is available as the ezcapsolver://guide resources. Free, read-only.",
+      "inputSchema": {
+        "properties": {
+          "topic": {
+            "default": "overview",
+            "description": "Guide topic to read.",
+            "enum": [
+              "overview",
+              "identify",
+              "parameters",
+              "apply",
+              "troubleshooting",
+              "integration"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_guide",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Read the agent guide"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read the official EzCaptcha documentation (docs.ezxlabs.com) as Markdown: API reference pages for each task type, createTask, getTaskResult and getBalance, the quick start guide, tutorials such as finding reCAPTCHA parameters, and the EzProxy page. Returns the table of contents and the requested section, in parts for long pages. Omit `page` to list the pages. Free, read-only, no API key needed.",
+      "inputSchema": {
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "enum": ["en", "zh"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Language; defaults to the server setting EZXLABS_MCP_DOCS_LANG."
+          },
+          "limit": {
+            "default": 6000,
+            "description": "Maximum number of characters to return.",
+            "maximum": 20000,
+            "minimum": 500,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Character offset to continue from.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A slug such as 'recaptcha-v2', 'create-task', 'get-result', 'guide' or 'proxy', a task type such as 'HCaptcha', or a docs.ezxlabs.com URL."
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Heading to return, such as 'Body parameters'."
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_docs",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Read the documentation"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return an official, runnable SDK example in Python, Go, JavaScript/TypeScript, Rust or Java for a task type or a general topic (client setup, concurrency, errors, raw usage), with the install command and a link to the file in the SDK repository. Use it when writing integration code instead of guessing the SDK API. Omit task_type and topic to list what is available. Free, read-only, no API key needed.",
+      "inputSchema": {
+        "properties": {
+          "language": {
+            "description": "python, go, javascript (or typescript), rust or java.",
+            "type": "string"
+          },
+          "task_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Task type, such as 'CloudFlareTurnstileTask'."
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "General example instead of a task type: client_setup, concurrency, logging_and_errors or raw_usage (availability varies)."
+          }
+        },
+        "required": ["language"],
+        "type": "object"
+      },
+      "name": "get_sdk_example",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Get an SDK example"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Return the EzCaptcha account balance. A successful call also resumes the paid tools after they were paused by an invalid-key or zero-balance error. Free.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_balance",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Get balance"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Solve a CAPTCHA and return the result in one call. The parameters are checked first; invalid ones are reported with fixes and nothing is sent or charged. Synchronous task types answer directly; the others are polled every few seconds with progress notifications, for up to about 2.5 minutes. Only successful tasks are charged. If waiting fails, the error carries the task_id: recover the result with get_task_result within 5 minutes instead of creating a new task. Use the result as binding_requirements says and check that the website accepted it (page_acceptance is always \"unknown\"). Long tokens can go to result_file instead of the chat. With EzProxy, pass ezproxy_credential_id instead of a proxy: the server generates one, and its traffic counts against the EzProxy subscription.",
+      "inputSchema": {
+        "properties": {
+          "allow_unlisted_type": {
+            "default": false,
+            "description": "Send a task type this server does not list as-is, without checks. Only for types released after this server version.",
+            "type": "boolean"
+          },
+          "ezproxy_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With an EzProxy proxy: ISO 3166-1 alpha-2 exit country, such as 'us'."
+          },
+          "ezproxy_credential_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "EzProxy credential ID from proxy_list_subscriptions. The server generates a proxy from it for this task; its credentials never reach the chat."
+          },
+          "ezproxy_rotation": {
+            "anyOf": [
+              {
+                "enum": ["sticky", "rotating"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With an EzProxy proxy: 'sticky' (the default) keeps one exit IP while solving; 'rotating' changes it on every connection."
+          },
+          "ezproxy_ttl_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With a sticky EzProxy proxy: session length in minutes. Omit it for the service default of 10 minutes."
+          },
+          "overwrite": {
+            "default": false,
+            "description": "Allow result_file to replace an existing file.",
+            "type": "boolean"
+          },
+          "params": {
+            "additionalProperties": true,
+            "description": "Task parameters keyed by API field name (websiteURL, websiteKey, ...), exactly as get_task_schema lists them.",
+            "type": "object"
+          },
+          "result_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash."
+          },
+          "task_type": {
+            "description": "Task type name, such as 'ReCaptchaV2TaskProxyless'. Case-insensitive.",
+            "type": "string"
+          },
+          "use_default_proxy": {
+            "default": false,
+            "description": "Fill in params.proxy with the server's default proxy: EZXLABS_MCP_PROXY, or one generated from the EzProxy credential in EZXLABS_MCP_EZPROXY_CREDENTIAL. Its credentials never reach the chat.",
+            "type": "boolean"
+          }
+        },
+        "required": ["task_type", "params"],
+        "type": "object"
+      },
+      "name": "solve_task",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Solve a CAPTCHA"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Create a polled task without waiting and return its task_id, for clients whose tool calls time out quickly or to submit several tasks at once; collect the result with get_task_result. Synchronous task types are not accepted: use solve_task for them. The parameters are checked first. Only successful tasks are charged.",
+      "inputSchema": {
+        "properties": {
+          "ezproxy_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With an EzProxy proxy: ISO 3166-1 alpha-2 exit country, such as 'us'."
+          },
+          "ezproxy_credential_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "EzProxy credential ID from proxy_list_subscriptions. The server generates a proxy from it for this task; its credentials never reach the chat."
+          },
+          "ezproxy_rotation": {
+            "anyOf": [
+              {
+                "enum": ["sticky", "rotating"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With an EzProxy proxy: 'sticky' (the default) keeps one exit IP while solving; 'rotating' changes it on every connection."
+          },
+          "ezproxy_ttl_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "With a sticky EzProxy proxy: session length in minutes. Omit it for the service default of 10 minutes."
+          },
+          "params": {
+            "additionalProperties": true,
+            "description": "Task parameters keyed by API field name (websiteURL, websiteKey, ...), exactly as get_task_schema lists them.",
+            "type": "object"
+          },
+          "task_type": {
+            "description": "Task type name, such as 'ReCaptchaV2TaskProxyless'. Case-insensitive.",
+            "type": "string"
+          },
+          "use_default_proxy": {
+            "default": false,
+            "description": "Fill in params.proxy with the server's default proxy: EZXLABS_MCP_PROXY, or one generated from the EzProxy credential in EZXLABS_MCP_EZPROXY_CREDENTIAL. Its credentials never reach the chat.",
+            "type": "boolean"
+          }
+        },
+        "required": ["task_type", "params"],
+        "type": "object"
+      },
+      "name": "create_task",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Create a task"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Get the result of a task by its task_id. With wait_seconds it keeps polling until the task finishes or the time is up, with progress notifications; a task still being solved is reported as status \"processing\", not as an error. Results are kept for 5 minutes after the task was created. Free.",
+      "inputSchema": {
+        "properties": {
+          "overwrite": {
+            "default": false,
+            "description": "Allow result_file to replace an existing file.",
+            "type": "boolean"
+          },
+          "result_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash."
+          },
+          "task_id": {
+            "description": "task_id returned by create_task or an error.",
+            "type": "string"
+          },
+          "task_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Task type, to include its binding_requirements in the result."
+          },
+          "wait_seconds": {
+            "default": 0,
+            "description": "How long to keep polling; 0 checks once.",
+            "maximum": 300,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": ["task_id"],
+        "type": "object"
+      },
+      "name": "get_task_result",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Get a task result"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List the account's EzProxy subscriptions and their credentials: plan, status, remaining traffic, expiry, allowed protocols, pools and task types, credential slots, and per credential the limits and whitelists. Passwords are never returned and connection strings are masked; use proxy_generate_connection_strings with output_file for usable ones.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "proxy_list_subscriptions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "List proxy subscriptions"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Query EzProxy traffic for a date range (at most 31 days, within the last year), grouped by day, credential or target host, with filters, sorting and pages. The total covers the whole filtered range: never add up the totals of several pages.",
+      "inputSchema": {
+        "properties": {
+          "credential_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only these credentials."
+          },
+          "end_date": {
+            "description": "Last day, YYYY-MM-DD, included.",
+            "type": "string"
+          },
+          "group": {
+            "default": "day",
+            "description": "Group rows by day, by credential or by target host.",
+            "enum": ["day", "credential", "domain"],
+            "type": "string"
+          },
+          "hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only these target hosts: domains, IPv4 addresses or 'udp-associate'."
+          },
+          "limit": {
+            "default": 100,
+            "description": "Rows per page.",
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page": {
+            "default": 1,
+            "description": "Page number, from 1.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sort_by": {
+            "anyOf": [
+              {
+                "enum": ["key", "consumedUnits", "bytesTx", "bytesRx", "eventCount"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sort field; the default depends on the grouping."
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "enum": ["asc", "desc"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sort order."
+          },
+          "start_date": {
+            "description": "First day, YYYY-MM-DD, included.",
+            "type": "string"
+          },
+          "subscription_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Only these subscriptions."
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "IANA time zone for the day boundaries, such as 'Asia/Shanghai'."
+          }
+        },
+        "required": ["start_date", "end_date"],
+        "type": "object"
+      },
+      "name": "proxy_get_usage",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Get proxy usage"
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Generate connection strings from an existing EzProxy credential: rotating or sticky sessions, protocol, exit country and string format. Generating uses no traffic and no credential slot. The strings contain the proxy password, so they are only written to output_file (permissions 0600); the response shows masked samples. For a CAPTCHA task, pass ezproxy_credential_id to solve_task instead: the server generates the proxy itself.",
+      "inputSchema": {
+        "properties": {
+          "count": {
+            "default": 1,
+            "description": "Number of strings.",
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "ISO 3166-1 alpha-2 exit country, such as 'us'."
+          },
+          "credential_id": {
+            "description": "Credential ID from proxy_list_subscriptions.",
+            "type": "string"
+          },
+          "layout": {
+            "default": "user-pass-at-host-port",
+            "description": "String format; the default suits most HTTP clients.",
+            "enum": ["user-pass-at-host-port", "host-port-user-pass", "user-pass-host-port"],
+            "type": "string"
+          },
+          "output_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "File to write the full strings to, one per line (0600)."
+          },
+          "overwrite": {
+            "default": false,
+            "description": "Allow replacing output_file.",
+            "type": "boolean"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "enum": ["http", "socks5", "socks5h"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Protocol; must be allowed by the subscription."
+          },
+          "rotation": {
+            "description": "'rotating' changes the exit per connection; 'sticky' keeps it.",
+            "enum": ["rotating", "sticky"],
+            "type": "string"
+          },
+          "ttl_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Sticky session length in minutes, only with 'sticky'. Omit it for the service default of 10 minutes."
+          }
+        },
+        "required": ["credential_id", "rotation"],
+        "type": "object"
+      },
+      "name": "proxy_generate_connection_strings",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Generate proxy connection strings"
+    }
+  ]
+}

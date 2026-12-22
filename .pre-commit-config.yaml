@@ -8,48 +8,51 @@ repos:
       - id: check-merge-conflict
       - id: check-symlinks
       - id: check-yaml
-      - id: check-toml
+      - id: check-json
+        # biome.jsonc and tsconfig.json carry comments, which check-json rejects.
+        exclude: ^(biome\.jsonc|tsconfig\.json)$
       - id: end-of-file-fixer
       - id: mixed-line-ending
       - id: trailing-whitespace
-      - id: debug-statements
 
   - repo: local
     hooks:
-      - id: ruff-format
-        name: ruff format
-        description: Format Python sources with ruff.
-        entry: uv run ruff format
+      # Biome silently falls back to its built-in defaults when biome.jsonc
+      # does not parse, so check the config before trusting it.
+      - id: biome-config
+        name: biome config parses
+        description: Reject a configuration Biome would silently ignore.
+        entry: pnpm exec biome check biome.jsonc
         language: system
-        types_or: [python, pyi]
+        files: ^biome\.jsonc$
+        pass_filenames: false
 
-      - id: ruff-check
-        name: ruff check
-        description: Lint Python sources with ruff.
-        entry: uv run ruff check --force-exclude
+      - id: biome
+        name: biome
+        description: Lint and format TypeScript, JavaScript and JSON.
+        entry: pnpm exec biome check --write --no-errors-on-unmatched
         language: system
-        types_or: [python, pyi]
-        args: [--fix]
+        types_or: [ts, javascript, json]
 
-      - id: mypy
-        name: mypy
-        description: Type-check the package in strict mode.
-        entry: uv run mypy ezxlabs_mcp scripts tests
+      - id: typecheck
+        name: tsc
+        description: Typecheck the sources, the tests and the scripts.
+        entry: pnpm exec tsc --noEmit
         language: system
-        files: ^(ezxlabs_mcp|scripts|tests)/.*\.py$
+        types_or: [ts]
+        pass_filenames: false
+
+      - id: test
+        name: vitest
+        description: Run the test suite.
+        entry: pnpm exec vitest run
+        language: system
+        types_or: [ts, json]
         pass_filenames: false
 
       - id: typos
         name: typos
         description: Check spelling in sources and documentation.
-        entry: uvx typos
+        entry: typos
         language: system
-        pass_filenames: false
-
-      - id: pytest
-        name: pytest
-        description: Run the test suite.
-        entry: uv run pytest -q
-        language: system
-        files: ^(ezxlabs_mcp|tests)/.*\.py$
         pass_filenames: false
