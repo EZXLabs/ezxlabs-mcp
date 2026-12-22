@@ -6,8 +6,17 @@
     "useIgnoreFile": true
   },
   "files": {
-    // Synced copies of the SDK examples are linted in their own repositories.
-    "includes": ["**/*.ts", "**/*.js", "**/*.json", "**/*.jsonc", "!data/examples"]
+    // data/ holds generated and synced files (the catalog, the error reference,
+    // the SDK examples) and tests/fixtures/ output captured from the Python
+    // version; their layout is whatever produced them.
+    "includes": [
+      "**/*.ts",
+      "**/*.js",
+      "**/*.json",
+      "**/*.jsonc",
+      "!data",
+      "!tests/fixtures/**/*.json"
+    ]
   },
   "formatter": {
     "enabled": true,

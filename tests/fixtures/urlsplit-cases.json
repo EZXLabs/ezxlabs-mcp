@@ -1,0 +1,146 @@
+[
+  {
+    "url": "https://example.com/login",
+    "scheme": "https",
+    "netloc": "example.com",
+    "path": "/login",
+    "query": "",
+    "fragment": "",
+    "hostname": "example.com"
+  },
+  {
+    "url": "HTTP://Example.com?q=1",
+    "scheme": "http",
+    "netloc": "Example.com",
+    "path": "",
+    "query": "q=1",
+    "fragment": "",
+    "hostname": "example.com"
+  },
+  {
+    "url": "http:/x",
+    "scheme": "http",
+    "netloc": "",
+    "path": "/x",
+    "query": "",
+    "fragment": "",
+    "hostname": null
+  },
+  {
+    "url": "example.com",
+    "scheme": "",
+    "netloc": "",
+    "path": "example.com",
+    "query": "",
+    "fragment": "",
+    "hostname": null
+  },
+  {
+    "url": "  https://a.com",
+    "scheme": "https",
+    "netloc": "a.com",
+    "path": "",
+    "query": "",
+    "fragment": "",
+    "hostname": "a.com"
+  },
+  {
+    "url": "//a.com/x",
+    "scheme": "",
+    "netloc": "a.com",
+    "path": "/x",
+    "query": "",
+    "fragment": "",
+    "hostname": "a.com"
+  },
+  {
+    "url": "https://docs.ezxlabs.com/zh/docs/captcha/api/recaptcha-v2/",
+    "scheme": "https",
+    "netloc": "docs.ezxlabs.com",
+    "path": "/zh/docs/captcha/api/recaptcha-v2/",
+    "query": "",
+    "fragment": "",
+    "hostname": "docs.ezxlabs.com"
+  },
+  {
+    "url": "https://user:pw@Docs.EZXLabs.com:443/a?b=1#frag",
+    "scheme": "https",
+    "netloc": "user:pw@Docs.EZXLabs.com:443",
+    "path": "/a",
+    "query": "b=1",
+    "fragment": "frag",
+    "hostname": "docs.ezxlabs.com"
+  },
+  {
+    "url": "https://docs.ezxlabs.com@evil.com/",
+    "scheme": "https",
+    "netloc": "docs.ezxlabs.com@evil.com",
+    "path": "/",
+    "query": "",
+    "fragment": "",
+    "hostname": "evil.com"
+  },
+  {
+    "url": "https://docs.ezxlabs.com\\@evil.com/",
+    "scheme": "https",
+    "netloc": "docs.ezxlabs.com\\@evil.com",
+    "path": "/",
+    "query": "",
+    "fragment": "",
+    "hostname": "evil.com"
+  },
+  {
+    "url": "https://[::1]:8080/x",
+    "scheme": "https",
+    "netloc": "[::1]:8080",
+    "path": "/x",
+    "query": "",
+    "fragment": "",
+    "hostname": "::1"
+  },
+  {
+    "url": "mailto:someone@example.com",
+    "scheme": "mailto",
+    "netloc": "",
+    "path": "someone@example.com",
+    "query": "",
+    "fragment": "",
+    "hostname": null
+  },
+  {
+    "url": "https://a.com/p\tq\nr",
+    "scheme": "https",
+    "netloc": "a.com",
+    "path": "/pqr",
+    "query": "",
+    "fragment": "",
+    "hostname": "a.com"
+  },
+  {
+    "url": "?query-only",
+    "scheme": "",
+    "netloc": "",
+    "path": "",
+    "query": "query-only",
+    "fragment": "",
+    "hostname": null
+  },
+  {
+    "url": "#fragment-only",
+    "scheme": "",
+    "netloc": "",
+    "path": "",
+    "query": "",
+    "fragment": "fragment-only",
+    "hostname": null
+  },
+  {
+    "url": "https://a.com#x?y",
+    "scheme": "https",
+    "netloc": "a.com",
+    "path": "",
+    "query": "",
+    "fragment": "x?y",
+    "hostname": "a.com"
+  }
+]

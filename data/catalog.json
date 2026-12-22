@@ -1,0 +1,1898 @@
+{
+  "sdk_version": "0.1.2",
+  "task_types": {
+    "ReCaptchaV2TaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        },
+        {
+          "wire": "sa",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional security anchor parameter."
+        },
+        {
+          "wire": "s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional challenge-bound `s` parameter."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV2TaskProxylessS9": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        },
+        {
+          "wire": "sa",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional security anchor parameter."
+        },
+        {
+          "wire": "s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional challenge-bound `s` parameter."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV2STaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        },
+        {
+          "wire": "sa",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional security anchor parameter."
+        },
+        {
+          "wire": "s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional challenge-bound `s` parameter."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV2EnterpriseTaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        },
+        {
+          "wire": "sa",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional security anchor parameter."
+        },
+        {
+          "wire": "s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional challenge-bound `s` parameter."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV2SEnterpriseTaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        },
+        {
+          "wire": "sa",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional security anchor parameter."
+        },
+        {
+          "wire": "s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional challenge-bound `s` parameter."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV2Classification": {
+      "fields": [
+        {
+          "wire": "image",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Base64-encoded challenge image."
+        },
+        {
+          "wire": "question",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Object identifier or classification question."
+        },
+        {
+          "wire": "size",
+          "schema": {
+            "type": "number"
+          },
+          "required": false,
+          "description": "Grid size documented by the service. Defaults to 4 service-side."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "type",
+          "description": "The worker result type, usually `multi` or `single`."
+        },
+        {
+          "field": "hasObject",
+          "description": "Whether a single image contains the requested object."
+        },
+        {
+          "field": "objects",
+          "description": "The zero-based indexes of the cells to select."
+        }
+      ]
+    },
+    "ReCaptchaV3TaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode. The service defaults this to `true` for V3, so leaving it out is not the same as passing `false`."
+        },
+        {
+          "wire": "pageAction",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Action configured by the protected page."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "checkField",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Site-specific check field."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV3TaskProxylessS9": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode. The service defaults this to `true` for V3, so leaving it out is not the same as passing `false`."
+        },
+        {
+          "wire": "pageAction",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Action configured by the protected page."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "checkField",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Site-specific check field."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV3EnterpriseTaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode. The service defaults this to `true` for V3, so leaving it out is not the same as passing `false`."
+        },
+        {
+          "wire": "pageAction",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Action configured by the protected page."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "checkField",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Site-specific check field."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "ReCaptchaV3EnterpriseTaskProxylessS9": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "ReCaptcha site key."
+        },
+        {
+          "wire": "isInvisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode. The service defaults this to `true` for V3, so leaving it out is not the same as passing `false`."
+        },
+        {
+          "wire": "pageAction",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Action configured by the protected page."
+        },
+        {
+          "wire": "websiteTitle",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page title."
+        },
+        {
+          "wire": "checkField",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Site-specific check field."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "gRecaptchaResponse",
+          "description": "The value to submit to the protected site. Always returned."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The matching `Sec-CH-UA` request header."
+        },
+        {
+          "field": "user_agent",
+          "description": "The `User-Agent` that goes with the token."
+        }
+      ]
+    },
+    "FuncaptchaTaskProxyless": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "FunCaptcha public key."
+        },
+        {
+          "wire": "data",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional Arkose Labs blob, a JSON string shaped like `{\"blob\":\"...\"}`."
+        },
+        {
+          "wire": "funcaptchaApiJSSubdomain",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional arkoselabs.com subdomain the site uses."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional worker proxy. FunCaptcha is the only task type using the `FUN` proxy format — `protocol://host:port:username:password`, with the credentials appended rather than placed before the host. Every other type takes `protocol://username:password@host:port`. Either way the service requires both a username and a password: an unauthenticated proxy is rejected."
+        },
+        {
+          "wire": "cn",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the supplied proxy is inside mainland China."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "token",
+          "description": "The value to submit to the protected site."
+        }
+      ]
+    },
+    "FunCaptchaClassification": {
+      "fields": [
+        {
+          "wire": "image",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Base64-encoded challenge image."
+        },
+        {
+          "wire": "question",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Classification question."
+        }
+      ],
+      "solution_fields": []
+    },
+    "PerimeterX": {
+      "fields": [
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "PerimeterX application identifier."
+        },
+        {
+          "wire": "invisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the challenge uses invisible mode."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "_px3",
+          "description": "The `_px3` clearance cookie, the value that actually passes the check."
+        },
+        {
+          "field": "_pxvid",
+          "description": "The `_pxvid` visitor identifier."
+        },
+        {
+          "field": "_pxde",
+          "description": "The `_pxde` data-enrichment cookie."
+        }
+      ]
+    },
+    "HCaptcha": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the challenge."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "HCaptcha site key."
+        },
+        {
+          "wire": "lang",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser language. Only `en-US` is supported at the moment."
+        },
+        {
+          "wire": "invisible",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": true,
+          "description": "Whether the challenge runs without a visible checkbox. True when the site shows no HCaptcha checkbox, false when it does."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy forwarded to the worker."
+        },
+        {
+          "wire": "rqdata",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional `rqdata` value, required by the sites that publish one. The name is all lowercase here, unlike Cloudflare5sParams.rqData, which carries an object rather than a string. The two are not interchangeable."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "generated_pass_UUID",
+          "description": "The generated HCaptcha pass identifier."
+        },
+        {
+          "field": "ua",
+          "description": "The `User-Agent` that goes with the pass."
+        },
+        {
+          "field": "lang",
+          "description": "The language that goes with the pass."
+        }
+      ]
+    },
+    "HCaptchaClassification": {
+      "fields": [
+        {
+          "wire": "image",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional single image."
+        },
+        {
+          "wire": "images",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": false,
+          "description": "Optional image collection."
+        },
+        {
+          "wire": "anchors",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "required": false,
+          "description": "Optional anchor collection."
+        },
+        {
+          "wire": "question",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional classification question."
+        },
+        {
+          "wire": "module",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional classification module."
+        }
+      ],
+      "solution_fields": []
+    },
+    "AkamaiWEBTaskProxyless": {
+      "fields": [
+        {
+          "wire": "pageUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page the Akamai script belongs to."
+        },
+        {
+          "wire": "v3Url",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the Akamai v3 script. Most sites change this URL on every request, so it has to be read from the page rather than hard-coded. It is the URL itself, not the script the URL serves."
+        },
+        {
+          "wire": "ua",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser User-Agent."
+        },
+        {
+          "wire": "lang",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser language."
+        },
+        {
+          "wire": "index",
+          "schema": {
+            "type": "number"
+          },
+          "required": false,
+          "description": "Current interaction round."
+        },
+        {
+          "wire": "abck",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Current `_abck` cookie value. Empty on the first round, which runs before the site has issued one."
+        },
+        {
+          "wire": "bmsz",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Current `bm_sz` cookie value, empty on the first round."
+        },
+        {
+          "wire": "script_base64",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Base64-encoded Akamai script. Only the first round sends it; later rounds leave it empty."
+        },
+        {
+          "wire": "encodeData",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Encoded state returned by the previous round."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "payload",
+          "description": "The sensor data for this round."
+        },
+        {
+          "field": "encodedata",
+          "description": "The encoded state to feed into the next round as the task's `encodeData`. Note the casing difference between the two. The round that ends the flow carries none, so its absence is not a failure."
+        }
+      ]
+    },
+    "AkamaiSBSDTaskProxyless": {
+      "fields": [
+        {
+          "wire": "pageUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page the challenge belongs to."
+        },
+        {
+          "wire": "sbsdUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the SBSD script."
+        },
+        {
+          "wire": "bmSo",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Existing `bm_so` or equivalent cookie value."
+        },
+        {
+          "wire": "ua",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser User-Agent."
+        },
+        {
+          "wire": "lang",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser language."
+        },
+        {
+          "wire": "script_base64",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Base64-encoded SBSD script."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "payload",
+          "description": "The base64-encoded sensor payload."
+        },
+        {
+          "field": "bm_lso_time",
+          "description": "The `bm_lso_time` produced alongside the payload. Not every response carries one."
+        }
+      ]
+    },
+    "TlsTask": {
+      "fields": [
+        {
+          "wire": "tls_type",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "The worker's TLS fingerprint identifier."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Proxy used for the upstream request."
+        },
+        {
+          "wire": "method",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE",
+              "PATCH"
+            ]
+          },
+          "required": false,
+          "description": "Upstream HTTP method. Defaults to `\"GET\"`."
+        },
+        {
+          "wire": "url",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Upstream URL."
+        },
+        {
+          "wire": "headers",
+          "schema": {
+            "type": "object"
+          },
+          "required": false,
+          "description": "Optional upstream request headers."
+        },
+        {
+          "wire": "headers_order",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional serialised header order."
+        },
+        {
+          "wire": "cookies",
+          "schema": {
+            "type": "object"
+          },
+          "required": false,
+          "description": "Optional upstream request cookies."
+        },
+        {
+          "wire": "body",
+          "schema": {},
+          "required": false,
+          "description": "Optional upstream request body."
+        },
+        {
+          "wire": "body_raw",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether TlsForwardParams.body is already base64-encoded. Defaults to `false`, which is sent rather than omitted so the worker never has to guess."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "status",
+          "description": "The worker's own response status."
+        },
+        {
+          "field": "code",
+          "description": "The upstream HTTP status code."
+        },
+        {
+          "field": "headers",
+          "description": "The upstream response headers."
+        },
+        {
+          "field": "cookies",
+          "description": "The upstream response cookies."
+        },
+        {
+          "field": "body",
+          "description": "The upstream response body."
+        }
+      ]
+    },
+    "CloudFlare5STask": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL protected by the challenge."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Proxy the challenge worker uses. **Required for this type**, unlike most others. Format is `protocol://username:password@host:port` with protocol one of `http`, `https` or `socks5`. Both credentials are required — the service rejects an unauthenticated proxy — and the host may not be a private address such as `127.0.*`, `192.168.*`, `172.16.*` or `10.0.*`."
+        },
+        {
+          "wire": "rqData",
+          "schema": {
+            "type": "object"
+          },
+          "required": false,
+          "description": "Optional challenge request data."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "header",
+          "description": "Request headers to replay."
+        },
+        {
+          "field": "cookies",
+          "description": "The clearance cookies the worker obtained."
+        },
+        {
+          "field": "tlsVersion",
+          "description": "The browser fingerprint the worker used, such as `chrome149`."
+        },
+        {
+          "field": "body",
+          "description": "The challenge page content, absent when the worker captured none."
+        },
+        {
+          "field": "sToken",
+          "description": "The Turnstile token embedded in the challenge, absent when the flow did not produce one."
+        }
+      ]
+    },
+    "CloudFlareTurnstileTask": {
+      "fields": [
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page containing the Turnstile widget."
+        },
+        {
+          "wire": "websiteKey",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Turnstile site key."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional worker proxy, as `protocol://username:password@host:port`. Both credentials are required and the host may not be a private address."
+        },
+        {
+          "wire": "rqData",
+          "schema": {
+            "type": "object"
+          },
+          "required": false,
+          "description": "Optional Turnstile metadata."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "token",
+          "description": "The value to submit to the protected site."
+        },
+        {
+          "field": "header",
+          "description": "Request headers to replay alongside the token."
+        }
+      ]
+    },
+    "CloudFlareTaskProxyless": {
+      "fields": [
+        {
+          "wire": "step",
+          "schema": {
+            "type": "number"
+          },
+          "required": true,
+          "description": "The step to run. Required: every flow starts with step 1."
+        },
+        {
+          "wire": "websiteURL",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The page address, with `/` as its path when it has none: `https://example.com/`, not `https://example.com` (steps 2, 3, 4, 5, 11)."
+        },
+        {
+          "wire": "sec_ch_ua_full_version",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The `Sec-CH-UA-Full-Version` header step 1 returned (steps 2, 11)."
+        },
+        {
+          "wire": "first_script_text",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The challenge script the page loads, base64-encoded (step 2)."
+        },
+        {
+          "wire": "main_body",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "payload": {
+                "type": "string",
+                "description": "The page's `window._cf_chl_opt` as compact JSON, base64-encoded."
+              },
+              "url": {
+                "type": "string",
+                "description": "Path of the challenge script the page loads."
+              },
+              "cH": {
+                "type": "string",
+                "description": "The `cH` option of `window._cf_chl_opt`."
+              },
+              "cUPMDTk": {
+                "type": "string",
+                "description": "The `cUPMDTk` option of `window._cf_chl_opt`."
+              },
+              "concat_historyReplaceState": {
+                "type": "string",
+                "description": "The page origin followed by the path the page passes to `history.replaceState`."
+              }
+            }
+          },
+          "required": false,
+          "description": "What the challenge page carries (steps 2, 3, 4 in the challenge flow, 9)."
+        },
+        {
+          "wire": "first_flow_5s",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The reply to posting the step 2 payload to its `first_flow_url` (step 3)."
+        },
+        {
+          "wire": "script_5s_payload",
+          "schema": {},
+          "required": false,
+          "description": "The opaque state step 2 returned (steps 3, 8 in the challenge flow, 9)."
+        },
+        {
+          "wire": "script_5s_first_flow_url",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The `first_flow_url` step 2 returned (step 3)."
+        },
+        {
+          "wire": "turnstile_page",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The Turnstile page, base64-encoded (step 4)."
+        },
+        {
+          "wire": "first_flow_data_5s_payload",
+          "schema": {},
+          "required": false,
+          "description": "The opaque state step 3 returned (steps 4 and 8 in the challenge flow)."
+        },
+        {
+          "wire": "first_flow_data_5s_turnPageUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The Turnstile page address (steps 4, 5, 7). The challenge flow takes it from step 3's `turnPageUrl`. A standalone Turnstile challenge builds it from step 10's `now_version`, five random characters from `[a-z0-9]` and the widget's site key: ```text https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/{now_version}/turnstile/f/av0/rch/{random}/{site_key}/light/fbE/new/normal?lang=auto ```"
+        },
+        {
+          "wire": "action",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The widget's `action` (step 4 of a standalone Turnstile challenge). That step sends it together with CloudflareParams.cdata, as an empty string when the widget sets none. The challenge flow sends neither."
+        },
+        {
+          "wire": "cdata",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The widget's `cdata`, sent together with CloudflareParams.action (step 4 of a standalone Turnstile challenge)."
+        },
+        {
+          "wire": "turnstile_first_flow",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The reply to posting the step 4 payload to its `second_flow_url` (step 5)."
+        },
+        {
+          "wire": "turnstile_script",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "payload": {
+                "description": "The opaque state step 4 returned."
+              },
+              "second_flow_url": {
+                "type": "string",
+                "description": "Where the Turnstile flow payloads are posted."
+              },
+              "TurnstilecH": {
+                "type": "string",
+                "description": "The `cf-chl` header of those posts."
+              },
+              "encodePayload": {
+                "type": "string",
+                "description": "The first flow payload step 4 built."
+              }
+            }
+          },
+          "required": false,
+          "description": "The whole answer to step 4 (steps 5, 7)."
+        },
+        {
+          "wire": "turnstile_first_flow_data_payload",
+          "schema": {},
+          "required": false,
+          "description": "The opaque state step 5 returned (step 6)."
+        },
+        {
+          "wire": "png_base64",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The image at `png_url`, base64-encoded (step 6)."
+        },
+        {
+          "wire": "ok_token",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The `cf-chl-peek` header of `token_url`, an empty string when it is absent (step 6)."
+        },
+        {
+          "wire": "status",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "`status_` followed by the HTTP status code of `status_url` (step 6)."
+        },
+        {
+          "wire": "turnstile_script_payload",
+          "schema": {},
+          "required": false,
+          "description": "The opaque state step 4 returned (steps 6, 8)."
+        },
+        {
+          "wire": "big_array_response",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The reply to posting the step 6 payload (step 7)."
+        },
+        {
+          "wire": "big_array_payload",
+          "schema": {},
+          "required": false,
+          "description": "The opaque state step 6 returned (steps 7, 8)."
+        },
+        {
+          "wire": "small_flow",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The reply to posting the step 6 payload, or the step 7 one when step 7 ran (step 8)."
+        },
+        {
+          "wire": "is_click",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether step 7 ran, that is whether `small_flow` is the reply to the click payload (step 8)."
+        },
+        {
+          "wire": "small_array_response",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "The reply to posting the step 8 payload to `first_flow_url` (step 9)."
+        },
+        {
+          "wire": "jsd_page",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "params_r": {
+                "type": "string",
+                "description": "The `r` value of `window.__CF$cv$params`."
+              },
+              "params_t": {
+                "type": "string",
+                "description": "The `t` value of `window.__CF$cv$params`, empty when the page sets none."
+              },
+              "params_api": {
+                "type": "boolean",
+                "description": "Whether `window.__CF$cv$params` has an `api` property."
+              },
+              "script_text": {
+                "type": "string",
+                "description": "The body of the script `main.js` redirects to, base64-encoded."
+              }
+            }
+          },
+          "required": false,
+          "description": "What the JSD or precursor page carries (step 11)."
+        },
+        {
+          "wire": "is_precursor",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "description": "Whether the page loads `/scripts/precursor` rather than `/scripts/jsd` (step 11)."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "user_agent",
+          "description": "The browser `User-Agent` header (step 1)."
+        },
+        {
+          "field": "sec_ch_ua",
+          "description": "The browser `Sec-CH-UA` header (step 1)."
+        },
+        {
+          "field": "sec_ch_ua_full_version",
+          "description": "The browser `Sec-CH-UA-Full-Version` header (step 1)."
+        },
+        {
+          "field": "sec_ch_ua_full_version_list",
+          "description": "The browser `Sec-CH-UA-Full-Version-List` header (step 1)."
+        },
+        {
+          "field": "accept_language",
+          "description": "The browser `Accept-Language` header (step 1)."
+        },
+        {
+          "field": "sec_ch_ua_platform_version",
+          "description": "The browser `Sec-CH-UA-Platform-Version` header (step 1)."
+        },
+        {
+          "field": "now_version",
+          "description": "The current Turnstile path version (step 10)."
+        },
+        {
+          "field": "payload",
+          "description": "The opaque state a later step takes back (steps 2 to 6). Pass it on as it is."
+        },
+        {
+          "field": "encodePayload",
+          "description": "The body to post next, or the token on step 8 of a standalone Turnstile challenge (steps 2, 4, 6, 7, 8, 9, 11)."
+        },
+        {
+          "field": "first_flow_url",
+          "description": "Where the challenge flow payloads are posted (step 2)."
+        },
+        {
+          "field": "turnPageUrl",
+          "description": "The Turnstile page to load next (step 3)."
+        },
+        {
+          "field": "second_flow_url",
+          "description": "Where the Turnstile flow payloads are posted (step 4)."
+        },
+        {
+          "field": "TurnstilecH",
+          "description": "The `cf-chl` header of the Turnstile flow posts (step 4)."
+        },
+        {
+          "field": "token_url",
+          "description": "The probe whose `cf-chl-peek` header step 6 takes (step 5)."
+        },
+        {
+          "field": "status_url",
+          "description": "The probe whose HTTP status step 6 takes (step 5)."
+        },
+        {
+          "field": "socket",
+          "description": "Whether the challenge flow found socket support (step 5)."
+        },
+        {
+          "field": "png_url",
+          "description": "The probe image step 6 takes (step 5)."
+        },
+        {
+          "field": "finally_url",
+          "description": "Where the JSD or precursor submission is posted (step 11)."
+        }
+      ]
+    },
+    "DataDomeTaskProxyless": {
+      "fields": [
+        {
+          "wire": "html_b64",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Base64-encoded page: the intercepted page on step one, the challenge page on step three. Step two leaves it out."
+        },
+        {
+          "wire": "step",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          "required": false,
+          "description": "Step of the challenge workflow. Defaults to `\"1\"`."
+        },
+        {
+          "wire": "image",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional base64-encoded image."
+        },
+        {
+          "wire": "referer",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional page or challenge URL."
+        },
+        {
+          "wire": "parent_url",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional parent page URL."
+        },
+        {
+          "wire": "equipment",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional equipment identifier."
+        },
+        {
+          "wire": "hash",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Step two: hash of the challenge script to look up in the service cache."
+        },
+        {
+          "wire": "user_agent",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional browser User-Agent the challenge is solved for."
+        },
+        {
+          "wire": "external_js_hash",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Step three: hash of the challenge script, when step two reported it cached."
+        },
+        {
+          "wire": "external_js_base64",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Step three: the base64-encoded challenge script, when step two reported it not cached."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "kind",
+          "description": "The challenge kind, such as `slider` or `interstitial`."
+        },
+        {
+          "field": "url",
+          "description": "The challenge URL on step one and the submission URL on step three."
+        },
+        {
+          "field": "body",
+          "description": "The optional submission body on step three."
+        },
+        {
+          "field": "status",
+          "description": "Step two: whether the service already caches the challenge script."
+        },
+        {
+          "field": "submit_after_ms",
+          "description": "Step three: milliseconds to wait, from when the challenge page loaded, before submitting."
+        }
+      ]
+    },
+    "DataDomeTagsTaskProxyless": {
+      "fields": [
+        {
+          "wire": "ddk",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "DataDome JavaScript key."
+        },
+        {
+          "wire": "jstype",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ch",
+              "le"
+            ]
+          },
+          "required": false,
+          "description": "DataDome JavaScript mode. Defaults to `\"ch\"`."
+        },
+        {
+          "wire": "cid",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Session identifier; an empty string is valid."
+        },
+        {
+          "wire": "bpc",
+          "schema": {
+            "type": "number"
+          },
+          "required": false,
+          "description": "One-based packet counter. Defaults to 1."
+        },
+        {
+          "wire": "referer",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Current page URL."
+        },
+        {
+          "wire": "ua",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser User-Agent."
+        },
+        {
+          "wire": "fields",
+          "schema": {
+            "type": "object"
+          },
+          "required": false,
+          "description": "External business fields forwarded to the worker."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "kind",
+          "description": "The challenge kind, such as `slider` or `interstitial`."
+        },
+        {
+          "field": "url",
+          "description": "The challenge URL on step one and the submission URL on step three."
+        },
+        {
+          "field": "body",
+          "description": "The optional submission body on step three."
+        },
+        {
+          "field": "status",
+          "description": "Step two: whether the service already caches the challenge script."
+        },
+        {
+          "field": "submit_after_ms",
+          "description": "Step three: milliseconds to wait, from when the challenge page loaded, before submitting."
+        }
+      ]
+    },
+    "IncapsulaTaskProxyless": {
+      "fields": [
+        {
+          "wire": "script",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Full source of the Reese84 sensor script."
+        },
+        {
+          "wire": "scriptUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the sensor script."
+        },
+        {
+          "wire": "pageUrl",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "URL of the page executing the sensor script."
+        },
+        {
+          "wire": "acceptLanguage",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional Accept-Language header used by the browser flow."
+        },
+        {
+          "wire": "ua",
+          "schema": {
+            "type": "string"
+          },
+          "required": true,
+          "description": "Browser User-Agent."
+        },
+        {
+          "wire": "proxy",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proxy used by the worker."
+        },
+        {
+          "wire": "pow",
+          "schema": {
+            "type": "string"
+          },
+          "required": false,
+          "description": "Optional proof-of-work data, required by the sites that have PoW challenges enabled."
+        }
+      ],
+      "solution_fields": [
+        {
+          "field": "status",
+          "description": "The worker's inner status code."
+        },
+        {
+          "field": "data",
+          "description": "The JSON string to post to the Incapsula sensor endpoint. It is stringified JSON and has to be submitted exactly as it arrived. Parsing it here would change what the caller has to send, so the SDK leaves it alone."
+        }
+      ]
+    }
+  }
+}

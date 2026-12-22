@@ -31,6 +31,8 @@ extend-ignore-words-re = []
 [default.extend-words]
 # Range bounds of the difflib port, named as in Python (alo, ahi, blo, bhi).
 alo = "alo"
+# htmlparser2 callback name.
+ontext = "ontext"
 
 # Anti-bot vendor field names that appear verbatim on the wire and must not be
 # "corrected". Renaming any of these would silently break the request.

@@ -1,13 +1,13 @@
 /**
  * Versions of this server and of the SDK it calls the API through.
  *
- * Both are read at runtime, so the SDK version is the one actually installed
- * rather than the one this package was built against.
+ * Both come from the installed packages at runtime, not from the build.
  *
  * @module
  */
 
 import { readFileSync } from "node:fs";
+import { SDK_VERSION as INSTALLED_SDK_VERSION } from "ezcapsolver-js";
 import { PACKAGE_JSON } from "./paths.ts";
 
 /** Read the `version` field of a `package.json`. */
@@ -20,4 +20,4 @@ function readVersion(url: URL | string): string {
 export const VERSION = readVersion(PACKAGE_JSON);
 
 /** Version of the installed `ezcapsolver-js`. */
-export const SDK_VERSION = readVersion(new URL(import.meta.resolve("ezcapsolver-js/package.json")));
+export const SDK_VERSION: string = INSTALLED_SDK_VERSION;
