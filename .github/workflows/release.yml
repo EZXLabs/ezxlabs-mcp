@@ -2,8 +2,9 @@ name: Release
 
 # When pushing a v* tag:
 #   1. Generate a changelog and create a GitHub Release
-#   2. Build the sdist and wheel, and verify the installed distribution
-#   3. Publish to PyPI (skipped for pre-release versions)
+#   2. Build, verify and pack the npm package
+#   3. Publish to npm (skipped for pre-release versions)
+#   4. Publish server.json to the MCP Registry
 on:
   push:
     tags:
@@ -50,63 +51,82 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
 
-      # Abort when the tag does not match the project version, so a release can
-      # never ship a version inconsistent with its tag.
-      - name: Verify tag matches project version
+      # Abort when the tag, package.json and server.json disagree: an npm
+      # version, once published, cannot be replaced.
+      - name: Tag, package.json and server.json agree
         run: |
-          version=$(uv version --short)
-          if [ "v$version" != "${{ github.ref_name }}" ]; then
-            echo "::error::tag ${{ github.ref_name }} does not match pyproject.toml version $version"
+          declared=$(node -p "require('./package.json').version")
+          registry=$(node -p "require('./server.json').version")
+          packaged=$(node -p "require('./server.json').packages[0].version")
+          if [ "v$declared" != "${{ github.ref_name }}" ]; then
+            echo "::error::tag ${{ github.ref_name }} does not match package.json version $declared"
+            exit 1
+          fi
+          if [ "$registry" != "$declared" ] || [ "$packaged" != "$declared" ]; then
+            echo "::error::server.json versions $registry/$packaged do not match package.json $declared"
             exit 1
           fi
 
-      - name: Build
-        run: uv build
+      - run: pnpm run build
 
-      - name: Check distribution metadata
-        run: uvx twine check dist/*
+      - name: Lint the published shape
+        run: pnpm exec publint
 
-      # The distribution is `ezxlabs-mcp` while the import name stays
-      # `ezxlabs_mcp`. If importlib.metadata cannot find the distribution,
-      # __version__ silently falls back to the dev placeholder — assert rather
-      # than print, so a packaging mistake can never ship unnoticed.
-      - name: Verify the wheel installs, imports and reports its version
-        run: |
-          uv venv /tmp/smoke
-          VIRTUAL_ENV=/tmp/smoke uv pip install dist/*.whl
-          VIRTUAL_ENV=/tmp/smoke uv run --no-project python -c "
-          import ezxlabs_mcp
-          assert ezxlabs_mcp.__version__ == '${{ github.ref_name }}'.lstrip('v'), ezxlabs_mcp.__version__
-          print(ezxlabs_mcp.__version__)
-          "
+      - name: Pack
+        run: pnpm pack --pack-destination dist-pack
+
+      - name: Install the tarball and run it
+        run: node scripts/smoke-package.ts dist-pack/ezxlabs-mcp-*.tgz "${GITHUB_REF_NAME#v}"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: tarball
+          path: dist-pack/*.tgz
 
-  # Publishing uses PyPI trusted publishing; configure the publisher for
-  # `ezxlabs-mcp` at https://pypi.org/manage/account/publishing/ with this
-  # repository and the `pypi` environment.
+  # Publishing uses npm trusted publishing, so there is no token in secrets.
+  # npm only accepts a trusted publisher for a package that already exists, so
+  # a placeholder version is published by hand first. A new trusted publisher
+  # expires unless a publish uses it within two days: configure it on the day
+  # of the first release at https://www.npmjs.com/package/ezxlabs-mcp/access,
+  # with this repository, this workflow file, the `npm` environment and
+  # `npm publish` allowed. Provenance needs the repository to be public.
   publish:
-    name: Publish to PyPI
+    name: Publish to npm
     needs: [changelog, build]
     if: ${{ !contains(github.ref_name, '-') }}
     runs-on: ubuntu-latest
-    environment: pypi
+    environment: npm
     permissions:
+      # Mints the OIDC token npm exchanges for publish rights, and the one that
+      # signs the provenance attestation.
       id-token: write
     steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or newer; the version bundled with
+      # Node is usually older.
+      - name: Update npm
+        run: npm install -g npm@latest
+
       - uses: actions/download-artifact@v8
         with:
-          name: dist
-          path: dist/
+          name: tarball
 
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish
+        run: npm publish ./ezxlabs-mcp-*.tgz --provenance --access public
 
-  # The MCP Registry checks the package on PyPI, so it runs after the PyPI release.
+  # The MCP Registry checks the package on npm (its `mcpName`), so it runs
+  # after the npm release.
   # The com.ezxlabs namespace is verified through a DNS TXT record on ezxlabs.com,
   # signed with the MCP_PRIVATE_KEY secret. Until the secret exists this job only warns.
   registry:
@@ -149,7 +169,7 @@ jobs:
             exit 0
           fi
           ./mcp-publisher login dns --domain=ezxlabs.com
-          # PyPI can take a moment to serve a fresh release; retry a few times.
+          # npm can take a moment to serve a fresh release; retry a few times.
           for attempt in 1 2 3 4 5; do
             if ./mcp-publisher publish; then
               exit 0

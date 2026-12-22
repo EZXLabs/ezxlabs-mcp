@@ -38,7 +38,7 @@
   "mcpName": "com.ezxlabs/ezxlabs-mcp",
   "type": "module",
   "bin": {
-    "ezxlabs-mcp": "./dist/cli.js"
+    "ezxlabs-mcp": "./dist/cli.mjs"
   },
   "files": [
     "dist",
@@ -62,7 +62,7 @@
     "verify:package": "publint",
     "generate:catalog": "node scripts/generate-catalog.ts",
     "sync:examples": "node scripts/sync-examples.ts",
-    "start": "node dist/cli.js",
+    "start": "node dist/cli.mjs",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {

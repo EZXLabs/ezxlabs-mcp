@@ -22,7 +22,7 @@ labels: bug
 ## Environment Information
 
 - OS:
-- Python version:
+- Node.js version:
 - `ezxlabs-mcp` version:
 - MCP client (Claude Code, Cursor, VS Code, Codex, Claude Desktop, ...):
 - Tool and task type involved:

@@ -1,7 +1,7 @@
 # EZXLabs MCP Server
 
-[![PyPI](https://img.shields.io/pypi/v/ezxlabs-mcp)](https://pypi.org/project/ezxlabs-mcp/)
-[![Python](https://img.shields.io/pypi/pyversions/ezxlabs-mcp)](https://pypi.org/project/ezxlabs-mcp/)
+[![npm](https://img.shields.io/npm/v/ezxlabs-mcp)](https://www.npmjs.com/package/ezxlabs-mcp)
+[![Node.js](https://img.shields.io/node/v/ezxlabs-mcp)](https://www.npmjs.com/package/ezxlabs-mcp)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/EZXLabs/ezxlabs-mcp/blob/main/LICENSE)
 
 **让 AI Agent 直接识别 reCAPTCHA、hCaptcha、Cloudflare Turnstile 等验证码。**
@@ -45,8 +45,7 @@
 
 ## 快速开始
 
-1. 安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)。`uvx` 会自动下载合适的
-   Python 版本。
+1. 安装 [Node.js](https://nodejs.org) 22.12 或更高版本，它自带 `npx`。
 2. 在 [EzCaptcha 控制台](https://dashboard.ez-captcha.com) 获取 API key。
 3. 按[安装](#安装)一节把 server 加进你的客户端，把 `YOUR_API_KEY` 换成你的 key，然后重启客户端。
 4. 对 Agent 说："查一下我的 EzCaptcha 余额。"
@@ -61,8 +60,8 @@
 {
   "mcpServers": {
     "ezxlabs": {
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": {
         "EZCAPSOLVER_API_KEY": "YOUR_API_KEY"
       }
@@ -77,12 +76,12 @@
 ### 一键安装
 
 <p>
-<a href="https://cursor.com/install-mcp?name=ezxlabs&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlenhsYWJzLW1jcCJdLCJlbnYiOnsiRVpDQVBTT0xWRVJfQVBJX0tFWSI6IllPVVJfQVBJX0tFWSJ9fQ%3D%3D"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="32"></a>
-<a href="https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ezxlabs%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ezxlabs-mcp%2522%255D%252C%2522env%2522%253A%257B%2522EZCAPSOLVER_API_KEY%2522%253A%2522%2524%257Binput%253Aezcapsolver-key%257D%2522%257D%252C%2522inputs%2522%253A%255B%257B%2522type%2522%253A%2522promptString%2522%252C%2522id%2522%253A%2522ezcapsolver-key%2522%252C%2522description%2522%253A%2522EzCaptcha%2520API%2520key%2522%252C%2522password%2522%253Atrue%257D%255D%257D"><img src="https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=for-the-badge" alt="Install in VS Code" height="32"></a>
-<a href="https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ezxlabs%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ezxlabs-mcp%2522%255D%252C%2522env%2522%253A%257B%2522EZCAPSOLVER_API_KEY%2522%253A%2522%2524%257Binput%253Aezcapsolver-key%257D%2522%257D%252C%2522inputs%2522%253A%255B%257B%2522type%2522%253A%2522promptString%2522%252C%2522id%2522%253A%2522ezcapsolver-key%2522%252C%2522description%2522%253A%2522EzCaptcha%2520API%2520key%2522%252C%2522password%2522%253Atrue%257D%255D%257D"><img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Server-24bfa5?style=for-the-badge" alt="Install in VS Code Insiders" height="32"></a>
-<a href="https://kiro.dev/launch/mcp/add?name=ezxlabs&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ezxlabs-mcp%22%5D%2C%22env%22%3A%7B%22EZCAPSOLVER_API_KEY%22%3A%22YOUR_API_KEY%22%7D%7D"><img src="https://kiro.dev/images/add-to-kiro.svg" alt="Add to Kiro" height="32"></a>
-<a href="https://lmstudio.ai/install-mcp?name=ezxlabs&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJlenhsYWJzLW1jcCJdLCJlbnYiOnsiRVpDQVBTT0xWRVJfQVBJX0tFWSI6IllPVVJfQVBJX0tFWSJ9fQ%3D%3D"><img src="https://files.lmstudio.ai/deeplink/mcp-install-dark.svg" alt="Add to LM Studio" height="32"></a>
-<a href="https://goose-docs.ai/extension?cmd=uvx&arg=ezxlabs-mcp&id=ezxlabs&name=EZXLabs&description=Solve%20CAPTCHAs%20with%20EZCaptchaSolver&timeout=300"><img src="https://goose-docs.ai/img/extension-install-dark.svg" alt="Install in Goose" height="32"></a>
+<a href="https://cursor.com/install-mcp?name=ezxlabs&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImV6eGxhYnMtbWNwIl0sImVudiI6eyJFWkNBUFNPTFZFUl9BUElfS0VZIjoiWU9VUl9BUElfS0VZIn19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="32"></a>
+<a href="https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ezxlabs%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522ezxlabs-mcp%2522%255D%252C%2522env%2522%253A%257B%2522EZCAPSOLVER_API_KEY%2522%253A%2522%2524%257Binput%253Aezcapsolver-key%257D%2522%257D%252C%2522inputs%2522%253A%255B%257B%2522type%2522%253A%2522promptString%2522%252C%2522id%2522%253A%2522ezcapsolver-key%2522%252C%2522description%2522%253A%2522EzCaptcha%2520API%2520key%2522%252C%2522password%2522%253Atrue%257D%255D%257D"><img src="https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=for-the-badge" alt="Install in VS Code" height="32"></a>
+<a href="https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ezxlabs%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522ezxlabs-mcp%2522%255D%252C%2522env%2522%253A%257B%2522EZCAPSOLVER_API_KEY%2522%253A%2522%2524%257Binput%253Aezcapsolver-key%257D%2522%257D%252C%2522inputs%2522%253A%255B%257B%2522type%2522%253A%2522promptString%2522%252C%2522id%2522%253A%2522ezcapsolver-key%2522%252C%2522description%2522%253A%2522EzCaptcha%2520API%2520key%2522%252C%2522password%2522%253Atrue%257D%255D%257D"><img src="https://img.shields.io/badge/VS_Code_Insiders-Install_Server-24bfa5?style=for-the-badge" alt="Install in VS Code Insiders" height="32"></a>
+<a href="https://kiro.dev/launch/mcp/add?name=ezxlabs&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22ezxlabs-mcp%22%5D%2C%22env%22%3A%7B%22EZCAPSOLVER_API_KEY%22%3A%22YOUR_API_KEY%22%7D%7D"><img src="https://kiro.dev/images/add-to-kiro.svg" alt="Add to Kiro" height="32"></a>
+<a href="https://lmstudio.ai/install-mcp?name=ezxlabs&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImV6eGxhYnMtbWNwIl0sImVudiI6eyJFWkNBUFNPTFZFUl9BUElfS0VZIjoiWU9VUl9BUElfS0VZIn19"><img src="https://files.lmstudio.ai/deeplink/mcp-install-dark.svg" alt="Add to LM Studio" height="32"></a>
+<a href="https://goose-docs.ai/extension?cmd=npx&arg=-y&arg=ezxlabs-mcp&id=ezxlabs&name=EZXLabs&description=Solve%20CAPTCHAs%20with%20EZCaptchaSolver&timeout=300"><img src="https://goose-docs.ai/img/extension-install-dark.svg" alt="Install in Goose" height="32"></a>
 </p>
 
 - VS Code 会在 server 第一次启动时让你输入 key，并安全保存。
@@ -95,7 +94,7 @@
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add --scope user --env EZCAPSOLVER_API_KEY=YOUR_API_KEY --transport stdio ezxlabs -- uvx ezxlabs-mcp
+claude mcp add --scope user --env EZCAPSOLVER_API_KEY=YOUR_API_KEY --transport stdio ezxlabs -- npx -y ezxlabs-mcp
 ```
 
 `--scope user` 让所有项目都能用；去掉它就只加到当前项目。用 `/mcp` 查看连接状态。
@@ -109,14 +108,14 @@ claude mcp add --scope user --env EZCAPSOLVER_API_KEY=YOUR_API_KEY --transport s
 
 ```toml
 [mcp_servers.ezxlabs]
-command = "uvx"
-args = ["ezxlabs-mcp"]
+command = "npx"
+args = ["-y", "ezxlabs-mcp"]
 env = { EZCAPSOLVER_API_KEY = "YOUR_API_KEY" }
 startup_timeout_sec = 60  # 第一次启动要下载安装包
 tool_timeout_sec = 300    # Codex 默认 60 秒就中断工具调用
 ```
 
-也可以运行 `codex mcp add ezxlabs --env EZCAPSOLVER_API_KEY=YOUR_API_KEY -- uvx ezxlabs-mcp`，再把
+也可以运行 `codex mcp add ezxlabs --env EZCAPSOLVER_API_KEY=YOUR_API_KEY -- npx -y ezxlabs-mcp`，再把
 两行超时设置加在这个文件里 `[mcp_servers.ezxlabs]` 的正下方。
 
 </details>
@@ -140,7 +139,7 @@ tool_timeout_sec = 300    # Codex 默认 60 秒就中断工具调用
 <summary><b>Qwen Code</b></summary>
 
 ```bash
-qwen mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxlabs-mcp
+qwen mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs npx -y ezxlabs-mcp
 ```
 
 也可以把通用配置写进 `~/.qwen/settings.json`。
@@ -161,7 +160,7 @@ qwen mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxlab
 点上面的 **Install in VS Code** 按钮，或者用命令加到用户配置里：
 
 ```bash
-code --add-mcp '{"name":"ezxlabs","type":"stdio","command":"uvx","args":["ezxlabs-mcp"],"env":{"EZCAPSOLVER_API_KEY":"${input:ezcapsolver-key}"},"inputs":[{"type":"promptString","id":"ezcapsolver-key","description":"EzCaptcha API key","password":true}]}'
+code --add-mcp '{"name":"ezxlabs","type":"stdio","command":"npx","args":["-y","ezxlabs-mcp"],"env":{"EZCAPSOLVER_API_KEY":"${input:ezcapsolver-key}"},"inputs":[{"type":"promptString","id":"ezcapsolver-key","description":"EzCaptcha API key","password":true}]}'
 ```
 
 只给一个工作区用的话，写进 `.vscode/mcp.json`：
@@ -179,8 +178,8 @@ code --add-mcp '{"name":"ezxlabs","type":"stdio","command":"uvx","args":["ezxlab
   "servers": {
     "ezxlabs": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": { "EZCAPSOLVER_API_KEY": "${input:ezcapsolver-key}" }
     }
   }
@@ -194,7 +193,7 @@ server 第一次启动时，VS Code 会让你输入 key，并安全保存。
 <details>
 <summary><b>GitHub Copilot CLI</b></summary>
 
-运行 `/mcp add`，选择 STDIO，命令填 `uvx ezxlabs-mcp`，环境变量填 `EZCAPSOLVER_API_KEY`。也可以写进
+运行 `/mcp add`，选择 STDIO，命令填 `npx -y ezxlabs-mcp`，环境变量填 `EZCAPSOLVER_API_KEY`。也可以写进
 `~/.copilot/mcp-config.json`：
 
 ```json
@@ -202,8 +201,8 @@ server 第一次启动时，VS Code 会让你输入 key，并安全保存。
   "mcpServers": {
     "ezxlabs": {
       "type": "local",
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" },
       "tools": ["*"]
     }
@@ -226,7 +225,7 @@ Claude Desktop。这个文件在 macOS 上位于 `~/Library/Application Support/
 <summary><b>Gemini CLI</b></summary>
 
 ```bash
-gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxlabs-mcp
+gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs npx -y ezxlabs-mcp
 ```
 
 也可以把通用配置写进 `~/.gemini/settings.json`。
@@ -252,8 +251,8 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
   "mcpServers": {
     "ezxlabs": {
       "type": "stdio",
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" },
       "timeout": 300,
       "disabled": false
@@ -276,8 +275,8 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
 {
   "mcpServers": {
     "ezxlabs": {
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" },
       "timeout": 300
     }
@@ -299,8 +298,8 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
 {
   "context_servers": {
     "ezxlabs": {
-      "command": "uvx",
-      "args": ["ezxlabs-mcp"],
+      "command": "npx",
+      "args": ["-y", "ezxlabs-mcp"],
       "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" }
     }
   }
@@ -340,7 +339,7 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
     "servers": {
       "ezxlabs": {
         "type": "local",
-        "command": ["uvx", "ezxlabs-mcp"],
+        "command": ["npx", "-y", "ezxlabs-mcp"],
         "environment": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" },
         "timeout": { "execution": 300000 }
       }
@@ -356,7 +355,7 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
 
 点上面的 **Install in Goose** 按钮，再在这个扩展的环境变量里加上 `EZCAPSOLVER_API_KEY`。用 Goose CLI
 的话，运行 `goose configure`，选 **Add Extension → Command-line Extension**，命令填
-`uvx ezxlabs-mcp`，超时填 300 秒，环境变量填 `EZCAPSOLVER_API_KEY`。
+`npx -y ezxlabs-mcp`，超时填 300 秒，环境变量填 `EZCAPSOLVER_API_KEY`。
 
 </details>
 
@@ -375,8 +374,8 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
 ```json
 {
   "ezxlabs": {
-    "command": "uvx",
-    "args": ["ezxlabs-mcp"],
+    "command": "npx",
+    "args": ["-y", "ezxlabs-mcp"],
     "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" }
   }
 }
@@ -392,8 +391,8 @@ gemini mcp add --scope user -e EZCAPSOLVER_API_KEY=YOUR_API_KEY ezxlabs uvx ezxl
 ```json
 "amp.mcpServers": {
   "ezxlabs": {
-    "command": "uvx",
-    "args": ["ezxlabs-mcp"],
+    "command": "npx",
+    "args": ["-y", "ezxlabs-mcp"],
     "env": { "EZCAPSOLVER_API_KEY": "YOUR_API_KEY" }
   }
 }
@@ -412,8 +411,9 @@ version: 0.1.0
 schema: v1
 mcpServers:
   - name: ezxlabs
-    command: uvx
+    command: npx
     args:
+      - -y
       - ezxlabs-mcp
     env:
       EZCAPSOLVER_API_KEY: YOUR_API_KEY
@@ -424,27 +424,29 @@ mcpServers:
 <details>
 <summary><b>其他客户端</b></summary>
 
-能启动本地（stdio）MCP server 的客户端都能用：命令 `uvx`，参数 `ezxlabs-mcp`，环境变量
+能启动本地（stdio）MCP server 的客户端都能用：命令 `npx`，参数 `-y ezxlabs-mcp`，环境变量
 `EZCAPSOLVER_API_KEY`。
 
 只能连 URL 的客户端，可以先带着 key 启动 server，再连接 `http://127.0.0.1:8000/mcp`：
 
 ```bash
-EZCAPSOLVER_API_KEY=YOUR_API_KEY uvx ezxlabs-mcp --transport http --port 8000
+EZCAPSOLVER_API_KEY=YOUR_API_KEY npx -y ezxlabs-mcp --transport http --port 8000
 ```
 
 HTTP 模式本身没有认证，只监听 `127.0.0.1`，不要把它暴露到网络上。
 
 </details>
 
-如果客户端找不到 `uvx`，就改用它的完整路径。macOS 和 Linux 用 `which uvx` 查，Windows 用
-`where uvx` 查。从程序坞或开始菜单启动的应用可能读不到 shell 里的 `PATH`。
+如果客户端找不到 `npx`，就改用它的完整路径。macOS 和 Linux 用 `which npx` 查，Windows 用
+`where npx` 查。从程序坞或开始菜单启动的应用可能读不到 shell 里的 `PATH`，用 nvm 这类 Node.js
+版本管理工具时尤其常见。在 Windows 上，如果客户端还是启动不了 `npx`，就把命令改成 `cmd`，
+参数填 `/c npx -y ezxlabs-mcp`。
 
 ### 让编码 Agent 帮你装
 
 把下面这段话发给能修改本机文件的编码 Agent：
 
-> 把 EZXLabs MCP server 加到这个客户端的 MCP 配置里：命令 `uvx`，参数 `ezxlabs-mcp`，环境变量
+> 把 EZXLabs MCP server 加到这个客户端的 MCP 配置里：命令 `npx`，参数 `-y ezxlabs-mcp`，环境变量
 > `EZCAPSOLVER_API_KEY`。按这个客户端自己的配置格式写；如果客户端有工具调用超时，设成至少 300 秒。
 > key 先保留 `YOUR_API_KEY`，告诉我去哪里填，不要让我把 key 贴进对话。最后告诉我怎么重启客户端、
 > 怎么确认已经连上。
@@ -554,7 +556,7 @@ server 在提交时从 EzProxy 凭证生成的代理，代理密码不会经过�
 
 | 现象 | 处理 |
 | --- | --- |
-| 客户端启动不了 server，或者找不到 `uvx` | 安装 uv 后重启客户端；还不行就改用 `uvx` 的完整路径。可以在终端运行 `uvx ezxlabs-mcp --version`，确认安装包能正常下载。 |
+| 客户端启动不了 server，或者找不到 `npx` | 安装 Node.js 22.12 或更高版本后重启客户端；还不行就改用 `npx` 的完整路径，Windows 上也可以改用 `cmd /c npx -y ezxlabs-mcp`。可以在终端运行 `npx -y ezxlabs-mcp --version`，确认安装包能正常下载。 |
 | 看不到工具 | 重启客户端或重新加载 MCP server，再看客户端的 MCP 日志。 |
 | `NOT_CONFIGURED` | server 的环境变量里没有 key。把 `EZCAPSOLVER_API_KEY` 写进客户端配置（不是对话），再重启客户端。 |
 | 工具调用一分钟左右就超时 | 把客户端的 MCP 工具超时调到 300 秒，或者让 Agent 改用 `create_task` 和 `get_task_result`。任务结果在 5 分钟内都能凭 `task_id` 取回。 |
@@ -577,8 +579,8 @@ key，不会把它放进工具参数、结果或日志。不要把 key 贴进对
 EzProxy key 时再调用 EzProxy API。要从网页上读取验证码、把结果用回网页，请配合 Playwright MCP 这类
 浏览器 MCP server 使用。
 
-**怎么更新？** `uvx` 会一直使用第一次下载的版本。运行 `uvx ezxlabs-mcp@latest --version` 拉取最新版，
-再重启客户端。
+**怎么更新？** 重启客户端即可：`npx` 每次启动 server 时都会检查有没有新版本。运行
+`npx -y ezxlabs-mcp@latest --version` 可以查看最新版本号。
 
 ## 安全
 
@@ -594,18 +596,19 @@ EzProxy key 时再调用 EzProxy API。要从网页上读取验证码、把结�
 ## 开发
 
 ```bash
-uv sync --all-groups
-uv run ruff format --check . && uv run ruff check . && uv run mypy ezxlabs_mcp scripts tests
-uv run pytest -q
+pnpm install
+pnpm run check && pnpm run typecheck && pnpm test
 ```
 
-可以用 [MCP Inspector](https://github.com/modelcontextprotocol/inspector) 手动调用工具（需要 Node.js）：
+Node.js 22.18 及以上可以直接运行 TypeScript 源码。可以用
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) 手动调用工具：
 
 ```bash
-npx @modelcontextprotocol/inspector -e EZCAPSOLVER_API_KEY=YOUR_API_KEY -- uv run ezxlabs-mcp
+npx @modelcontextprotocol/inspector -e EZCAPSOLVER_API_KEY=YOUR_API_KEY -- node src/cli.ts
 ```
 
-打包进来的 SDK 示例取自与本仓库同级的各 SDK 仓库的发布 tag：`uv run python scripts/sync_examples.py`。
+任务目录由 ezcapsolver-js 的类型声明生成，升级 SDK 后运行 `pnpm run generate:catalog`。打包进来的
+SDK 示例取自与本仓库同级的各 SDK 仓库的发布 tag：`pnpm run sync:examples`。
 
 ## 许可证
 

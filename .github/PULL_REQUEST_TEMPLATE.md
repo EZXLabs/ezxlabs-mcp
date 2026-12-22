@@ -14,9 +14,9 @@
 
 ## Checklist
 
-- [ ] Passed `uv run ruff format --check .` and `uv run ruff check .`
-- [ ] Passed `uv run mypy ezxlabs_mcp scripts tests`
-- [ ] Passed `uv run pytest -q`
+- [ ] Passed `pnpm run check`
+- [ ] Passed `pnpm run typecheck`
+- [ ] Passed `pnpm test`
 - [ ] Tool names, descriptions and schemas reviewed when a tool changed (the tool list snapshot test is updated)
 - [ ] Commit message conforms to Conventional Commits specification
 - [ ] Relevant documentation updated (if necessary)

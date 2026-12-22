@@ -18,57 +18,75 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-      - run: uv sync --all-groups
-      - name: ruff format
-        run: uv run ruff format --check .
-      - name: ruff check
-        run: uv run ruff check .
-      - name: mypy
-        run: uv run mypy ezxlabs_mcp scripts tests
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Biome falls back to its built-in defaults when biome.jsonc does not
+      # parse, and says nothing about it. Check the config before trusting a
+      # green run.
+      - name: Config parses
+        run: pnpm exec biome check biome.jsonc
+
+      - name: Lint and format
+        run: pnpm exec biome check .
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      # The task catalog is generated from the SDK's type declarations; a stale
+      # one would describe a different SDK than the one installed.
+      - name: Task catalog matches the SDK
+        run: pnpm run generate:catalog --check
 
   test:
-    name: Test (${{ matrix.python-version }})
+    name: Test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.12", "3.13", "3.14"]
+        # 22 is the floor declared in package.json, as in ezcapsolver-js; 24 is
+        # the active LTS; 26 is current.
+        node: ["22", "24", "26"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          enable-cache: true
-      - run: uv sync --all-groups --python ${{ matrix.python-version }}
-      - name: pytest
-        run: uv run --python ${{ matrix.python-version }} pytest -q --cov --cov-report=term
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # The suite never touches the real APIs: creating a task is billed. Every
+      # case injects a fetch double.
+      - name: Test
+        run: pnpm exec vitest run --coverage
 
   build:
     name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - name: build sdist and wheel
-        run: uv build
-      - name: check metadata
-        run: uvx twine check dist/*
-      # The distribution is `ezxlabs-mcp` while the import name is `ezxlabs_mcp`.
-      # Verify the built artifact actually installs and reports its version,
-      # rather than silently falling back to the dev placeholder.
-      - name: smoke test the wheel
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+
+      - name: Lint the published shape
+        run: pnpm exec publint
+
+      # Static checks do not prove the command works. Install the tarball the
+      # way npx does and hold a stdio session with it.
+      - name: Install the tarball and run it
         run: |
-          uv venv /tmp/smoke
-          VIRTUAL_ENV=/tmp/smoke uv pip install dist/*.whl
-          VIRTUAL_ENV=/tmp/smoke uv run --no-project python -c "
-          import ezxlabs_mcp
-          assert ezxlabs_mcp.__version__ != '0.0.0-dev', ezxlabs_mcp.__version__
-          print(ezxlabs_mcp.__version__)
-          "
-          # The console script must start and report the same version.
-          /tmp/smoke/bin/ezxlabs-mcp --version
+          pnpm pack --pack-destination /tmp/pack
+          node scripts/smoke-package.ts /tmp/pack/ezxlabs-mcp-*.tgz "$(node -p "require('./package.json').version")"
 
   typos:
     name: Typos
@@ -82,10 +100,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - run: uv sync --all-groups
-      # Audits the resolved environment, dev dependencies included. `pip-audit -r`
-      # would need to build a throwaway venv with ensurepip, which is brittle on
-      # uv-managed interpreters.
-      - name: pip-audit
-        run: uv run --with pip-audit pip-audit
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Covers the runtime dependencies users install with the server and the
+      # toolchain; any known vulnerability fails the run.
+      - name: Audit
+        run: pnpm audit

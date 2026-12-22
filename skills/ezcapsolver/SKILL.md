@@ -21,7 +21,7 @@ integration code with the official SDKs (Python, Go, JavaScript/TypeScript, Rust
 
 ## Without the MCP server
 
-Install it in the client with `uvx ezxlabs-mcp` and the `EZCAPSOLVER_API_KEY` environment
+Install it in the client with `npx -y ezxlabs-mcp` and the `EZCAPSOLVER_API_KEY` environment
 variable, or use the SDK directly:
 
 | Language | Install |

@@ -10,11 +10,11 @@
   "version": "0.1.0",
   "packages": [
     {
-      "registryType": "pypi",
-      "registryBaseUrl": "https://pypi.org",
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "ezxlabs-mcp",
       "version": "0.1.0",
-      "runtimeHint": "uvx",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
       },
