@@ -107,8 +107,8 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   # The MCP Registry checks the package on PyPI, so it runs after the PyPI release.
-  # The com.ezxlabs namespace is verified through a DNS TXT record on ezxlabs.com;
-  # see RELEASING.md. Until the MCP_PRIVATE_KEY secret exists this job only warns.
+  # The com.ezxlabs namespace is verified through a DNS TXT record on ezxlabs.com,
+  # signed with the MCP_PRIVATE_KEY secret. Until the secret exists this job only warns.
   registry:
     name: Publish to the MCP Registry
     needs: [publish]
@@ -144,7 +144,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${MCP_PRIVATE_KEY}" ]; then
-            echo "::warning::MCP_PRIVATE_KEY is not set; skipping the MCP Registry (see RELEASING.md)"
+            echo "::warning::MCP_PRIVATE_KEY is not set; skipping the MCP Registry"
             exit 0
           fi
           ./mcp-publisher login dns --domain=ezxlabs.com
