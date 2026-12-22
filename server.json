@@ -26,6 +26,12 @@
           "isSecret": true
         },
         {
+          "name": "EZCAPSOLVER_APP_ID",
+          "description": "Your EzCaptcha developer appId; tasks are submitted with it instead of the server's own.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
           "name": "EZPROXY_API_KEY",
           "description": "EzProxy management API key; enables the proxy tools.",
           "isRequired": false,

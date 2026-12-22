@@ -544,6 +544,7 @@ configuration.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `EZCAPSOLVER_API_KEY` | — | EzCaptcha API key. Required for the solving tools |
+| `EZCAPSOLVER_APP_ID` | — | Your developer appId ([how to get one](https://docs.ezxlabs.com/docs/captcha/tutorials/use-developer-appid)); tasks are submitted with it instead of the server's own |
 | `EZPROXY_API_KEY` | — | EzProxy management API key; enables the proxy tools. Not the same key as the CAPTCHA key |
 | `EZXLABS_MCP_TOOLS` | `core,knowledge` (+ `proxy` with an EzProxy key) | Tool groups to enable: `core`, `knowledge`, `proxy` |
 | `EZXLABS_MCP_MAX_TASKS` | `100` | Maximum task submissions per session; `0` means unlimited |

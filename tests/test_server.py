@@ -46,3 +46,14 @@ async def test_captcha_client_is_reused_and_recreated_after_close() -> None:
     await runtime.aclose()
     assert runtime.captcha_client() is not first
     await runtime.aclose()
+
+
+@pytest.mark.parametrize(("env", "expected"), [({}, 7), ({"EZCAPSOLVER_APP_ID": "42"}, 42)])
+async def test_captcha_client_prefers_the_users_app_id(
+    monkeypatch: pytest.MonkeyPatch, env: dict[str, str], expected: int
+) -> None:
+    monkeypatch.setattr("ezxlabs_mcp.runtime.MCP_APP_ID", 7)
+    runtime = Runtime(Settings.from_env({"EZCAPSOLVER_API_KEY": "key", **env}))
+
+    assert runtime.captcha_client().config.app_id == expected
+    await runtime.aclose()

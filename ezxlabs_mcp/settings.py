@@ -45,6 +45,7 @@ class Settings:
 
     Attributes:
         api_key: EzCaptcha client key. ``None`` keeps the paid tools disabled.
+        app_id: The user's developer appId, sent with tasks instead of the server's own.
         ezproxy_api_key: EzProxy management API key. ``None`` hides the proxy tools.
         tool_groups: Tool groups to register.
         max_tasks: Maximum tasks created per process; ``0`` means unlimited.
@@ -61,6 +62,7 @@ class Settings:
     """
 
     api_key: str | None = None
+    app_id: int | None = None
     ezproxy_api_key: str | None = None
     tool_groups: frozenset[str] = frozenset(_DEFAULT_GROUPS)
     max_tasks: int = 100
@@ -96,6 +98,7 @@ class Settings:
         _check_default_proxy(default_proxy, ezproxy_credential, ezproxy_api_key)
         return cls(
             api_key=api_key,
+            app_id=_optional_integer(source, "EZCAPSOLVER_APP_ID", minimum=1),
             ezproxy_api_key=ezproxy_api_key,
             tool_groups=_tool_groups(source, ezproxy_enabled=ezproxy_api_key is not None),
             max_tasks=_integer(source, "EZXLABS_MCP_MAX_TASKS", 100, minimum=0),
@@ -115,7 +118,7 @@ class Settings:
     def __repr__(self) -> str:
         """Render the settings with both keys and the proxy masked."""
         return (
-            f"Settings(api_key={_mask(self.api_key)}, "
+            f"Settings(api_key={_mask(self.api_key)}, app_id={self.app_id!r}, "
             f"ezproxy_api_key={_mask(self.ezproxy_api_key)}, "
             f"tool_groups={sorted(self.tool_groups)!r}, max_tasks={self.max_tasks}, "
             f"max_tasks_per_minute={self.max_tasks_per_minute}, "
@@ -133,9 +136,15 @@ def _text(env: Mapping[str, str], name: str) -> str | None:
 
 def _integer(env: Mapping[str, str], name: str, default: int, *, minimum: int) -> int:
     """Read a non-negative integer variable."""
+    value = _optional_integer(env, name, minimum=minimum)
+    return default if value is None else value
+
+
+def _optional_integer(env: Mapping[str, str], name: str, *, minimum: int) -> int | None:
+    """Read an integer variable, returning ``None`` when it is unset."""
     raw = _text(env, name)
     if raw is None:
-        return default
+        return None
     try:
         value = int(raw)
     except ValueError:

@@ -24,7 +24,8 @@ logger = logging.getLogger(__name__)
 
 __all__ = ["MCP_APP_ID", "USER_AGENT", "MissingKeyError", "Runtime"]
 
-#: Developer ``appId`` that marks traffic coming from this MCP server.
+#: Developer ``appId`` that marks traffic coming from this MCP server. A user's own
+#: appId in ``EZCAPSOLVER_APP_ID`` replaces it, since a task carries only one.
 #: TODO: fill in once EZXLabs issues the dedicated appId; ``None`` sends nothing.
 MCP_APP_ID: int | None = None
 
@@ -79,14 +80,15 @@ class Runtime:
         if self.settings.api_key is None:
             raise MissingKeyError("EZCAPSOLVER_API_KEY")
         if self._captcha is None:
+            app_id = self.settings.app_id if self.settings.app_id is not None else MCP_APP_ID
             self._captcha = AsyncEzCapSolverClient(
                 self.settings.api_key,
                 async_base_url=self.settings.async_base_url,
                 sync_base_url=self.settings.sync_base_url,
-                app_id=MCP_APP_ID,
+                app_id=app_id,
                 user_agent=USER_AGENT,
             )
-            logger.debug("created EzCaptcha client")
+            logger.debug("created EzCaptcha client with appId %s", app_id)
         return self._captcha
 
     def ezproxy_client(self) -> EzProxyClient:

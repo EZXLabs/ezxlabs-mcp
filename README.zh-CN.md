@@ -523,6 +523,7 @@ Claude Code 的 `~/.claude/skills/`。
 | 环境变量 | 默认值 | 说明 |
 | --- | --- | --- |
 | `EZCAPSOLVER_API_KEY` | — | EzCaptcha 的 API key，识别类工具必需 |
+| `EZCAPSOLVER_APP_ID` | — | 你的开发者 appId（[如何获取](https://docs.ezxlabs.com/zh/docs/captcha/tutorials/use-developer-appid)），提交任务时用它代替 server 自带的 appId |
 | `EZPROXY_API_KEY` | — | EzProxy 管理 API 的 key，配置后启用代理工具；和打码的 key 不是同一个 |
 | `EZXLABS_MCP_TOOLS` | `core,knowledge`（配了 EzProxy key 时再加 `proxy`） | 启用的工具组：`core`、`knowledge`、`proxy` |
 | `EZXLABS_MCP_MAX_TASKS` | `100` | 每个会话最多提交的任务数，`0` 表示不限 |

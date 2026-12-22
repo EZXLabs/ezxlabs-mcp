@@ -11,6 +11,7 @@ def test_defaults_without_any_variable() -> None:
     settings = Settings.from_env({})
 
     assert settings.api_key is None
+    assert settings.app_id is None
     assert settings.ezproxy_api_key is None
     assert settings.tool_groups == {"core", "knowledge"}
     assert (settings.max_tasks, settings.max_tasks_per_minute, settings.max_concurrency) == (
@@ -28,6 +29,10 @@ def test_blank_values_count_as_unset() -> None:
 
     assert settings.api_key is None
     assert settings.max_tasks == 100
+
+
+def test_users_app_id_is_read() -> None:
+    assert Settings.from_env({"EZCAPSOLVER_APP_ID": " 1234 "}).app_id == 1234
 
 
 def test_proxy_group_is_added_when_ezproxy_key_is_set() -> None:
@@ -60,6 +65,8 @@ def test_proxy_group_without_key_only_warns(caplog: pytest.LogCaptureFixture) ->
 @pytest.mark.parametrize(
     ("name", "value", "message"),
     [
+        ("EZCAPSOLVER_APP_ID", "app-1", "must be an integer"),
+        ("EZCAPSOLVER_APP_ID", "0", "at least 1"),
         ("EZXLABS_MCP_MAX_TASKS", "ten", "must be an integer"),
         ("EZXLABS_MCP_MAX_TASKS_PER_MINUTE", "-1", "at least 0"),
         ("EZXLABS_MCP_MAX_CONCURRENCY", "0", "at least 1"),
