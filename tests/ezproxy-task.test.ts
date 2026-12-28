@@ -15,6 +15,7 @@ import {
   json,
   ok,
   type Route,
+  SYNC_API,
   sequence,
   structured,
   textOf,
@@ -274,6 +275,52 @@ it("keeps the full string of an IP-bound result in the file", async () => {
   const saved = JSON.parse(readFileSync(target, "utf8"));
   expect(saved.proxy.connection).toBe(STICKY);
   expect(saved.solution.cf_clearance).toBe("clearance");
+});
+
+it("returns a forwarded response as it came, except for the proxy", async () => {
+  mockEzproxy();
+  // An address without a path followed by an email once looked like URL credentials.
+  const solution = {
+    code: 200,
+    headers: { origin: "https://example.com", contact: "ops@example.com" },
+    body: '{"site":"https://example.com","email":"ops@example.com"}',
+  };
+  fake.on(
+    "POST",
+    `${SYNC_API}/createSyncTask`,
+    ok({ taskId: "s-1", status: "ready", solution: { ...solution, cookies: { via: STICKY } } }),
+  );
+
+  await withClient(makeServer(), async (client) => {
+    const result = await call(client, "solve_task", {
+      task_type: "TlsTask",
+      params: { tls_type: "chrome", url: "https://example.com/" },
+      ezproxy_credential_id: "30001",
+    });
+
+    expect(structured(result)["solution"]).toEqual({ ...solution, cookies: { via: "***" } });
+    expect(proxyOf(result)["connection"]).toBe(MASKED);
+    expect(textOf(result)).not.toContain(PASSWORD);
+  });
+});
+
+it("submits nothing when the client cancels while the proxy is generated", async () => {
+  mockEzproxy();
+  mockSolved();
+  const cancel = new AbortController();
+  fake.on("POST", GENERATED, async () => {
+    cancel.abort();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    return json([STICKY]);
+  });
+
+  await withClient(makeServer(), async (client) => {
+    const args = { ...SOLVE, ezproxy_credential_id: "30001" };
+    await expect(call(client, "solve_task", args, { signal: cancel.signal })).rejects.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(fake.callsTo("POST", GENERATED)).toHaveLength(1);
+  expect(fake.callsTo("POST", CREATED)).toHaveLength(0);
 });
 
 it("hands out only the masked proxy from create_task", async () => {

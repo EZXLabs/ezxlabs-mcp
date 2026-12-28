@@ -8,11 +8,13 @@ import { Settings } from "../src/settings.ts";
 import {
   ASYNC_API,
   call,
+  captureLogs,
   errorOf,
   FakeFetch,
   failed,
   json,
   ok,
+  type Route,
   SYNC_API,
   sequence,
   structured,
@@ -506,4 +508,73 @@ it("waits for a task result when asked", async () => {
     expect(output["solution"]).toEqual({ gRecaptchaResponse: "w" });
   });
   expect(fake.callsTo("POST", `${ASYNC_API}/getTaskResult`)).toHaveLength(2);
+});
+
+/** A route that never answers; like fetch, it fails once the request is aborted. */
+const hang: Route = ({ signal }) =>
+  new Promise((_resolve, reject) => {
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+
+it.each([
+  [
+    "a polled task",
+    "solve_task",
+    { task_type: "ReCaptchaV2TaskProxyless", params: RECAPTCHA },
+    true,
+  ],
+  [
+    "a synchronous task",
+    "solve_task",
+    {
+      task_type: "ReCaptchaV2Classification",
+      params: { image: "aGVsbG8=", question: "/m/0k4j" },
+    },
+    false,
+  ],
+  [
+    "an unlisted task",
+    "solve_task",
+    { task_type: "BrandNewTask", params: RECAPTCHA, allow_unlisted_type: true },
+    true,
+  ],
+  ["a wait for a result", "get_task_result", { task_id: "t-1", wait_seconds: 300 }, false],
+])("stops %s when the client cancels", async (_name, tool, args, logged) => {
+  const polls = () => fake.callsTo("POST", `${ASYNC_API}/getTaskResult`).length;
+  const syncs = () => fake.callsTo("POST", `${SYNC_API}/createSyncTask`).length;
+  const runtime = makeRuntime({ EZXLABS_MCP_MAX_CONCURRENCY: "1" });
+  // More attempts than the test has time for: only the cancellation ends the wait.
+  runtime.polling = { interval: 0.005, maxAttempts: 10_000 };
+  fake
+    .on("POST", `${ASYNC_API}/createTask`, ok({ taskId: "t-1" }))
+    .on("POST", `${ASYNC_API}/getTaskResult`, ok({ status: "processing" }))
+    .on("POST", `${SYNC_API}/createSyncTask`, hang);
+  const logs = captureLogs();
+
+  try {
+    await withClient(buildServer(runtime.settings, runtime), async (client) => {
+      const cancel = new AbortController();
+      const cancelled = call(client, tool, args, { signal: cancel.signal });
+      await vi.waitFor(() => expect(polls() + syncs()).toBeGreaterThan(0));
+      cancel.abort();
+      await expect(cancelled).rejects.toThrow();
+
+      // The only slot is free again, and nothing is queried any more.
+      await vi.waitFor(async () =>
+        structured(
+          await call(client, "create_task", {
+            task_type: "ReCaptchaV2TaskProxyless",
+            params: RECAPTCHA,
+          }),
+        ),
+      );
+      const before = polls();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(polls()).toBe(before);
+    });
+  } finally {
+    logs.restore();
+  }
+  // The agent never sees the id of a task created by the cancelled call.
+  expect(logs.text().includes("task t-1")).toBe(logged);
 });

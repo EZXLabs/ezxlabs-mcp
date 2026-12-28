@@ -4,6 +4,7 @@
  * @module
  */
 
+import { setTimeout as delay } from "node:timers/promises";
 import type { McpServer } from "@modelcontextprotocol/server";
 import {
   ApiError,
@@ -31,7 +32,7 @@ import {
 import { getLogger } from "../logging.ts";
 import { checkWritable, writePrivateJson } from "../output.ts";
 import { pythonFixed, pythonTruthy } from "../python.ts";
-import { redactText, summarizeLongStrings } from "../redact.ts";
+import { redactSecrets, summarizeLongStrings } from "../redact.ts";
 import { MissingKeyError, type Runtime } from "../runtime.ts";
 import { checkProxy, hasErrors, type Issue, validateParams } from "../validation.ts";
 import {
@@ -295,7 +296,7 @@ class Solver {
       const request = this.#withDefaultProxy(undefined, args.params, args.use_default_proxy);
       const taskType = args.task_type.trim();
       const outcome = await this.#runtime.guard.submission(() =>
-        this.#solveUnlisted(client, taskType, request),
+        this.#solveUnlisted(client, taskType, request, ctx.mcpReq.signal),
       );
       return this.#finish(
         undefined,
@@ -315,6 +316,8 @@ class Solver {
       args.result_file,
       false,
     );
+    // The call may have been cancelled while EzProxy generated the proxy.
+    ctx.mcpReq.signal.throwIfAborted();
     const task = buildTask(spec, request);
     const outcome = await withProxyContext(proxy, () =>
       this.#runtime.guard.submission(() =>
@@ -591,7 +594,7 @@ class Solver {
     }, HEARTBEAT_SECONDS * 1000);
     let result: TaskResult;
     try {
-      result = await client.createSyncTask(task);
+      result = await client.createSyncTask(task, { signal: ctx.mcpReq.signal });
     } catch (error) {
       throw this.#translate(error, { request });
     } finally {
@@ -619,11 +622,13 @@ class Solver {
   ): Promise<Outcome> {
     let taskId: string;
     try {
+      // Not aborted with the call: cut off midway, it could leave a task of unknown id.
       taskId = await client.createTask(task);
     } catch (error) {
       throw this.#translate(error, { request });
     }
     logger.info(`created task ${taskId} (${spec.taskType})`);
+    logWhenCancelled(ctx.mcpReq.signal, taskId);
     const result = await this.#poll(
       ctx,
       client,
@@ -642,7 +647,8 @@ class Solver {
    * Poll a task like the SDK does, reporting progress; `undefined` means still running.
    *
    * Throttling says nothing about the task, so a rate-limited poll spends the
-   * attempt and continues; every other API error ends the wait.
+   * attempt and continues; every other API error ends the wait. So does the
+   * client cancelling the call: the sleep or the request throws at once.
    */
   async #poll(
     ctx: ToolContext,
@@ -651,11 +657,12 @@ class Solver {
     started: number,
     attempts: number,
   ): Promise<TaskResult | undefined> {
+    const { signal } = ctx.mcpReq;
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
-      await sleep(this.#runtime.polling.interval);
+      await sleep(this.#runtime.polling.interval, signal);
       let result: TaskResult;
       try {
-        result = await client.getTaskResult(taskId);
+        result = await client.getTaskResult(taskId, { signal });
       } catch (error) {
         if (error instanceof ApiError) {
           if (error.isRateLimited()) {
@@ -698,6 +705,7 @@ class Solver {
     client: EzCapSolverClient,
     taskType: string,
     request: Record<string, unknown>,
+    signal: AbortSignal,
   ): Promise<Outcome> {
     const task = { ...request, type: taskType } as Task;
     let taskId: string;
@@ -705,15 +713,17 @@ class Solver {
       taskId = await client.createTask(task);
     } catch (error) {
       if (error instanceof ApiError && error.errorCode === "ERROR_TASK_TYPE_NOT_ALLOWED") {
-        return this.#solveUnlistedSync(client, task, request);
+        return this.#solveUnlistedSync(client, task, request, signal);
       }
       throw this.#translate(error, { request });
     }
+    logWhenCancelled(signal, taskId);
     const polling = this.#runtime.polling;
     let result: TaskResult;
     try {
       result = await client.waitForResult(taskId, {
         polling: { interval: polling.interval * 1000, maxAttempts: polling.maxAttempts },
+        signal,
       });
     } catch (error) {
       throw this.#translate(error, { taskId, request });
@@ -726,10 +736,11 @@ class Solver {
     client: EzCapSolverClient,
     task: Task,
     request: Record<string, unknown>,
+    signal: AbortSignal,
   ): Promise<Outcome> {
     let result: TaskResult;
     try {
-      result = await client.createSyncTask(task);
+      result = await client.createSyncTask(task, { signal });
     } catch (error) {
       throw this.#translate(error, { request });
     }
@@ -892,9 +903,24 @@ function unsaved(error: ToolError, taskId: string | null): ToolError {
 
 /** Mask the given secrets wherever they appear in a tool result. */
 function masked(output: ToolResult, secrets: ReadonlyArray<string | undefined>): ToolResult {
-  const text = JSON.stringify(output);
-  const redacted = redactText(text, secrets);
-  return redacted === text ? output : (JSON.parse(redacted) as ToolResult);
+  return redactSecrets(output, secrets) as ToolResult;
+}
+
+/**
+ * Log the id of a task when the client cancels the call that created it.
+ *
+ * MCP drops the answer of a cancelled call, so the agent never learns the id
+ * and the log is the only place left to find it. The task itself keeps running
+ * and is charged if it succeeds.
+ */
+function logWhenCancelled(signal: AbortSignal, taskId: string): void {
+  const log = (): void =>
+    logger.warning(
+      `the client stopped waiting for task ${taskId}; get_task_result can still collect it ` +
+        `within ${RESULT_RETENTION_MINUTES} minutes of its creation`,
+    );
+  if (signal.aborted) log();
+  else signal.addEventListener("abort", log, { once: true });
 }
 
 /**
@@ -918,7 +944,7 @@ function now(): number {
   return performance.now() / 1000;
 }
 
-/** Wait for a number of seconds. */
-function sleep(seconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+/** Wait for a number of seconds, throwing as soon as `signal` aborts. */
+function sleep(seconds: number, signal: AbortSignal): Promise<void> {
+  return delay(seconds * 1000, undefined, { signal });
 }

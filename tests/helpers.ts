@@ -87,6 +87,8 @@ export interface RecordedRequest {
   url: URL;
   headers: Headers;
   body: string | undefined;
+  /** Aborts when the caller gives up on the request. */
+  signal: AbortSignal;
 }
 
 /** Answers one route of the fake fetch. */
@@ -126,6 +128,7 @@ export class FakeFetch {
       url: new URL(request.url),
       headers: request.headers,
       body: request.body === null ? undefined : await request.text(),
+      signal: init?.signal ?? request.signal,
     };
     this.calls.push(recorded);
     const route = this.#routes.get(`${recorded.method} ${withoutQuery(recorded.url)}`);

@@ -28,6 +28,34 @@ export function redactText(
 }
 
 /**
+ * Mask known secrets in every string of a JSON-like value, however deep.
+ *
+ * Each string is handled on its own and only the exact secrets are replaced.
+ * Running {@link redactText} over serialised JSON instead is not safe: its URL
+ * pattern can reach from one field into the next, which breaks the JSON or
+ * rewrites content that holds no secret.
+ */
+export function redactSecrets(
+  value: unknown,
+  secrets: ReadonlyArray<string | null | undefined>,
+): unknown {
+  if (typeof value === "string") {
+    let redacted = value;
+    for (const secret of secrets) {
+      if (secret) redacted = redacted.replaceAll(secret, "***");
+    }
+    return redacted;
+  }
+  if (Array.isArray(value)) return value.map((item) => redactSecrets(item, secrets));
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, redactSecrets(item, secrets)]),
+    );
+  }
+  return value;
+}
+
+/**
  * Hide the password of a proxy string in either supported format.
  *
  * `http://user:pass@host:port` becomes `http://user:***@host:port` and
