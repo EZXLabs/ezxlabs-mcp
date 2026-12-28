@@ -1,6 +1,6 @@
 {
   "name": "ezxlabs-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official EZXLabs MCP server: let AI agents solve CAPTCHAs with EzCaptchaSolver and manage EzProxy proxies.",
   "keywords": [
     "mcp",
