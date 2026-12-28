@@ -66,10 +66,17 @@ const DOCS_DESCRIPTION =
 
 const EXAMPLE_DESCRIPTION =
   "Return an official, runnable SDK example in Python, Go, JavaScript/TypeScript, Rust or Java " +
-  "for a task type or a general topic (client setup, concurrency, errors, raw usage), with the " +
-  "install command and a link to the file in the SDK repository. Use it when writing " +
-  "integration code instead of guessing the SDK API. Omit task_type and topic to list what is " +
-  "available. Free, read-only, no API key needed.";
+  "for a task type, a whole challenge or a general topic (client setup, concurrency, errors, raw " +
+  "usage), with the install command and a link to the file in the SDK repository. Use it when " +
+  "writing integration code instead of guessing the SDK API. The topic cloudflare_challenge " +
+  "clears a Cloudflare challenge page from your own code, without a proxy (Python and " +
+  "JavaScript). Omit task_type and topic to list what is available. Free, read-only, no API key " +
+  "needed.";
+
+/** The topic to show for a task type whose steps are not meant to be called one by one. */
+const WORKFLOW_TOPICS: Readonly<Record<string, string>> = {
+  CloudFlareTaskProxyless: "cloudflare_challenge",
+};
 
 /** The task type parameter shared by several tools. */
 export const TASK_TYPE_PARAM = z
@@ -248,8 +255,10 @@ export function registerKnowledgeTools(server: McpServer, runtime: Runtime): voi
           .nullable()
           .default(null)
           .describe(
-            "General example instead of a task type: client_setup, concurrency, " +
-              "logging_and_errors or raw_usage (availability varies).",
+            "Example that is not about one task type. A whole challenge in one call, in Python " +
+              "and JavaScript: cloudflare_challenge, cloudflare_turnstile_challenge or " +
+              "datadome_challenge. General: client_setup, concurrency, logging_and_errors or " +
+              "raw_usage (availability varies).",
           ),
       },
     },
@@ -373,6 +382,10 @@ function taskExample(
   taskType: string,
 ): ToolResult {
   const spec = requireTaskType(catalog, taskType);
+  const workflow = WORKFLOW_TOPICS[spec.taskType];
+  if (workflow !== undefined && entries.topics[workflow] !== undefined) {
+    return topicExample(lang, entries, workflow);
+  }
   let path = entries.task_types[spec.taskType];
   let note: string | undefined;
   if (path === undefined) {
@@ -416,7 +429,7 @@ function exampleResult(
     language: lang,
     ...Object.fromEntries(Object.entries(extra).filter(([, value]) => value !== undefined)),
     file: path,
-    install: installInstructions(lang),
+    install: installInstructions(lang, extra["topic"]),
     sdk_version: loadIndex().sources[lang].ref,
     source_url: sourceUrl(lang, path),
     code: readExample(lang, path),

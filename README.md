@@ -39,7 +39,8 @@ proxies.
   and every request is checked before it is sent, with suggestions for misspelled fields.
   Checking is free.
 - **Add CAPTCHA solving to your code.** The agent reads the API docs and uses the official
-  examples for Python, Go, JavaScript/TypeScript, Rust and Java.
+  examples for Python, Go, JavaScript/TypeScript, Rust and Java. In Python and JavaScript, they
+  include code that clears a whole Cloudflare or DataDome challenge, with no proxy required.
 - **Use EzProxy residential proxies (optional).** Check subscriptions and traffic, generate
   connection strings, and let tasks use a proxy the server generates from an EzProxy credential.
   The proxy password never reaches the model.
@@ -493,6 +494,8 @@ folder into your agent's skills folder, for example `~/.claude/skills/` for Clau
 - "Open https://example.com/login with Playwright MCP, find the CAPTCHA and solve it with
   ezxlabs."
 - "Add Cloudflare Turnstile solving to my Go project with the EzCapSolver SDK."
+- "My Python scraper gets a Cloudflare challenge page. Make it solve the challenge without a
+  proxy."
 - "My task failed with ERROR_REQUEST_PROXY_MISSING. What should I change?"
 - "Solve this hCaptcha through a proxy from my EzProxy subscription."
 

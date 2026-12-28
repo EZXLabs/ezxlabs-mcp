@@ -33,6 +33,13 @@ const INSTALL: Readonly<Record<Exclude<Language, "java">, string>> = {
   rust: "cargo add ezcapsolver-rs",
 };
 
+/** The topics that run a whole challenge in one call, with the Python extra each needs. */
+const WORKFLOW_EXTRAS: Readonly<Record<string, string>> = {
+  cloudflare_challenge: "cf",
+  cloudflare_turnstile_challenge: "cf",
+  datadome_challenge: "dd",
+};
+
 /** Where one language's examples were copied from. */
 export interface ExampleSource {
   repository: string;
@@ -70,8 +77,19 @@ export function normalizeLanguage(value: string): Language | undefined {
   return (LANGUAGES as readonly string[]).includes(key) ? (key as Language) : undefined;
 }
 
-/** Return how to add the SDK of `language` to a project. */
-export function installInstructions(language: Language): string {
+/**
+ * Return how to add the SDK of `language` to a project.
+ *
+ * @param language - Language of the SDK.
+ * @param topic - Topic of the example to run. The workflow examples also need
+ *   an HTTP client with a browser's TLS fingerprint.
+ */
+export function installInstructions(language: Language, topic?: string): string {
+  const extra = topic === undefined ? undefined : WORKFLOW_EXTRAS[topic];
+  if (extra !== undefined && language === "python") {
+    return `pip install "ezcapsolver-py[${extra}]"`;
+  }
+  if (extra !== undefined && language === "javascript") return `${INSTALL.javascript} lkrequest-js`;
   if (language === "java") {
     const version = loadIndex().sources.java.ref.replace(/^v/, "");
     return (

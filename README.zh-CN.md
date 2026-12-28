@@ -36,7 +36,8 @@
 - **先把参数填对，再花钱。** 任务参数的定义直接来自官方 SDK，每个请求发出前都会先检查，拼错的字段
   会给出建议。检查不收费。
 - **把验证码识别写进代码。** Agent 可以查阅 API 文档，并直接使用 Python、Go、JavaScript/TypeScript、
-  Rust、Java 的官方示例。
+  Rust、Java 的官方示例。Python 和 JavaScript 还有跑完整个 Cloudflare 或 DataDome 挑战的示例，
+  不需要代理。
 - **使用 EzProxy 住宅代理（可选）。** 查询订阅和流量、生成接入串；打码任务也可以直接用 server 从
   EzProxy 凭证现场生成的代理。代理密码不会经过模型。
 - **花费可控。** 任务数上限、频率限制和并发上限默认开启；key 无效或余额用完时，付费工具自动暂停。
@@ -475,6 +476,7 @@ Claude Code 的 `~/.claude/skills/`。
 
 - "用 Playwright MCP 打开 https://example.com/login，找到验证码，用 ezxlabs 识别它。"
 - "在我的 Go 项目里用 EzCapSolver SDK 接入 Cloudflare Turnstile 识别。"
+- "我的 Python 爬虫遇到了 Cloudflare 5 秒盾，帮我加上识别，不用代理。"
 - "我的任务报了 ERROR_REQUEST_PROXY_MISSING，该怎么改？"
 - "用我 EzProxy 订阅里的代理识别这个 hCaptcha。"
 
