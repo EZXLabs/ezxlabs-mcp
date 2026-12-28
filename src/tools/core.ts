@@ -31,7 +31,7 @@ import {
 import { getLogger } from "../logging.ts";
 import { checkWritable, writePrivateJson } from "../output.ts";
 import { pythonFixed, pythonTruthy } from "../python.ts";
-import { redactText, summarizeLongStrings } from "../redact.ts";
+import { redactSecrets, summarizeLongStrings } from "../redact.ts";
 import { MissingKeyError, type Runtime } from "../runtime.ts";
 import { checkProxy, hasErrors, type Issue, validateParams } from "../validation.ts";
 import {
@@ -892,9 +892,7 @@ function unsaved(error: ToolError, taskId: string | null): ToolError {
 
 /** Mask the given secrets wherever they appear in a tool result. */
 function masked(output: ToolResult, secrets: ReadonlyArray<string | undefined>): ToolResult {
-  const text = JSON.stringify(output);
-  const redacted = redactText(text, secrets);
-  return redacted === text ? output : (JSON.parse(redacted) as ToolResult);
+  return redactSecrets(output, secrets) as ToolResult;
 }
 
 /**

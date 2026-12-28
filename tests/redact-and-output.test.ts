@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ToolError } from "../src/errors.ts";
 import { checkWritable, writePrivateFile, writePrivateJson } from "../src/output.ts";
-import { maskProxy, redactText, summarizeLongStrings } from "../src/redact.ts";
+import { maskProxy, redactSecrets, redactText, summarizeLongStrings } from "../src/redact.ts";
 
 let tmp: string;
 
@@ -29,6 +29,24 @@ it("masks URL passwords and known secrets", () => {
   expect(redacted).not.toContain("hunter2");
   expect(redacted).not.toContain("KEY123");
   expect(redacted).toContain("http://alice:***@proxy.example.com:8080");
+});
+
+it("masks known secrets at any depth and nothing else", () => {
+  const untouched = {
+    headers: { origin: "https://example.com", contact: "ops@example.com" },
+    body: '{"site":"https://example.com","email":"ops@example.com"}',
+    code: 200,
+  };
+
+  const redacted = redactSecrets(
+    { ...untouched, log: ["via http://alice:hunter2@proxy.example.com:8080", null] },
+    ["hunter2", undefined],
+  );
+
+  expect(redacted).toEqual({
+    ...untouched,
+    log: ["via http://alice:***@proxy.example.com:8080", null],
+  });
 });
 
 it("masks a proxy in both formats", () => {

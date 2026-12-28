@@ -16,7 +16,7 @@ import { type ApiObject, type EzProxyClient, passwordOf, stringOptions } from ".
 import { toInteger } from "../ezproxy-task.ts";
 import { writePrivateFile } from "../output.ts";
 import { pyRepr, pythonFixed } from "../python.ts";
-import { redactText } from "../redact.ts";
+import { redactSecrets, redactText } from "../redact.ts";
 import { MissingKeyError, type Runtime } from "../runtime.ts";
 import { defineTool, READ_ONLY_WEB, type ToolResult } from "./define.ts";
 
@@ -371,10 +371,9 @@ function maskString(value: string, layout: string): string {
 
 /** Guarantee that no known password survives anywhere in a tool result. */
 function scrub(output: ToolResult, secrets: readonly string[]): ToolResult {
+  // A shorter one would also match unrelated text.
   const relevant = secrets.filter((secret) => secret.length >= 4);
-  const text = JSON.stringify(output);
-  if (relevant.length === 0 || !relevant.some((secret) => text.includes(secret))) return output;
-  return JSON.parse(redactText(text, relevant)) as ToolResult;
+  return redactSecrets(output, relevant) as ToolResult;
 }
 
 /** Describe a byte count, given as a number or a numeric string. */

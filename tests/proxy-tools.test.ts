@@ -48,7 +48,7 @@ const SUBSCRIPTIONS = [
           socks: `socks5h://ez_k7m9q2x4:${PASSWORD}@proxy.ezxlabs.com:39082`,
         },
         status: "active",
-        remark: null,
+        remark: `password is ${PASSWORD}`,
         expiresAt: null,
         trafficLimitBytes: null,
         consumedBytes: "0",
