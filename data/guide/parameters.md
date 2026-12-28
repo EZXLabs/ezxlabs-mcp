@@ -36,6 +36,8 @@ Tutorials: `get_docs("find-recaptcha-parameters")` and `get_docs("identify-recap
 
 - `websiteURL` and a proxy, which is required. Use `use_default_proxy=true` when the server has
   one configured, so the proxy password never appears in the chat.
+- Without a proxy, Python or JavaScript code can clear the challenge itself: see "Whole
+  challenges in one call" in topic `integration`.
 
 ## DataDome, PerimeterX, Incapsula, Akamai, TLS forwarding
 

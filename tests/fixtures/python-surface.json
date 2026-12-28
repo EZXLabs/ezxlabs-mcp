@@ -305,7 +305,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Return an official, runnable SDK example in Python, Go, JavaScript/TypeScript, Rust or Java for a task type or a general topic (client setup, concurrency, errors, raw usage), with the install command and a link to the file in the SDK repository. Use it when writing integration code instead of guessing the SDK API. Omit task_type and topic to list what is available. Free, read-only, no API key needed.",
+      "description": "Return an official, runnable SDK example in Python, Go, JavaScript/TypeScript, Rust or Java for a task type, a whole challenge or a general topic (client setup, concurrency, errors, raw usage), with the install command and a link to the file in the SDK repository. Use it when writing integration code instead of guessing the SDK API. The topic cloudflare_challenge clears a Cloudflare challenge page from your own code, without a proxy (Python and JavaScript). Omit task_type and topic to list what is available. Free, read-only, no API key needed.",
       "inputSchema": {
         "properties": {
           "language": {
@@ -334,7 +334,7 @@
               }
             ],
             "default": null,
-            "description": "General example instead of a task type: client_setup, concurrency, logging_and_errors or raw_usage (availability varies)."
+            "description": "Example that is not about one task type. A whole challenge in one call, in Python and JavaScript: cloudflare_challenge, cloudflare_turnstile_challenge or datadome_challenge. General: client_setup, concurrency, logging_and_errors or raw_usage (availability varies)."
           }
         },
         "required": ["language"],

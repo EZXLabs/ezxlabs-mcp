@@ -94,8 +94,11 @@
       },
       "topics": {
         "client_setup": "client-setup.ts",
+        "cloudflare_challenge": "cloudflare/cloudflare-challenge.ts",
+        "cloudflare_turnstile_challenge": "cloudflare/cloudflare-turnstile-challenge.ts",
         "concurrency": "concurrency.ts",
         "custom_parameters": "custom-parameters.ts",
+        "datadome_challenge": "datadome/datadome-challenge.ts",
         "logging_and_errors": "logging-and-errors.ts",
         "raw_usage": "raw-usage.ts"
       }
@@ -129,7 +132,10 @@
       "topics": {
         "async_client_task": "async_client_task.py",
         "blocking_client_task": "blocking_client_task.py",
+        "cloudflare_challenge": "cloudflare/cloudflare_challenge.py",
+        "cloudflare_turnstile_challenge": "cloudflare/cloudflare_turnstile_challenge.py",
         "concurrency": "concurrency.py",
+        "datadome_challenge": "datadome/datadome_challenge.py",
         "logging_and_errors": "logging_and_errors.py",
         "raw_usage": "raw_usage.py"
       }
@@ -183,15 +189,15 @@
       "repository": "https://github.com/EZXLabs/ezcapsolver-java"
     },
     "javascript": {
-      "commit": "a62c926",
+      "commit": "e93b59a",
       "examples_dir": "examples",
-      "ref": "v0.1.2",
+      "ref": "v0.1.3",
       "repository": "https://github.com/EZXLabs/ezcapsolver-js"
     },
     "python": {
-      "commit": "a7c42e0",
+      "commit": "506f535",
       "examples_dir": "examples",
-      "ref": "v0.1.2",
+      "ref": "v0.1.3",
       "repository": "https://github.com/EZXLabs/ezcapsolver-py"
     },
     "rust": {

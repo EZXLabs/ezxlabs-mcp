@@ -9,8 +9,8 @@
  *
  * Files are read with `git show <tag>:<path>`, never from the working tree, so
  * an SDK checked out on a feature branch cannot leak unreleased code into the
- * package. Workflow examples (`*challenge*`) stay out until the workflows are
- * documented, and so do examples of task types the catalog hides.
+ * package. Workflow examples (`*challenge*`) are taken only from the SDKs whose
+ * README documents them; examples of task types the catalog hides stay out.
  */
 
 import { execFileSync } from "node:child_process";
@@ -33,18 +33,45 @@ interface Source {
   examplesDir: string;
   /** File extension of the examples. */
   suffix: string;
+  /** Whether to take the workflow examples: the SDK's README has to document them. */
+  workflows: boolean;
 }
 
 const SOURCES: readonly Source[] = [
-  { language: "python", repoDir: "ezcaptcha-sdk-python", examplesDir: "examples", suffix: ".py" },
-  { language: "go", repoDir: "ezcaptcha-sdk-go", examplesDir: "examples", suffix: ".go" },
-  { language: "javascript", repoDir: "ezcaptcha-sdk-js", examplesDir: "examples", suffix: ".ts" },
-  { language: "rust", repoDir: "ezcaptcha-sdk-rust", examplesDir: "examples", suffix: ".rs" },
+  {
+    language: "python",
+    repoDir: "ezcaptcha-sdk-python",
+    examplesDir: "examples",
+    suffix: ".py",
+    workflows: true,
+  },
+  {
+    language: "go",
+    repoDir: "ezcaptcha-sdk-go",
+    examplesDir: "examples",
+    suffix: ".go",
+    workflows: false,
+  },
+  {
+    language: "javascript",
+    repoDir: "ezcaptcha-sdk-js",
+    examplesDir: "examples",
+    suffix: ".ts",
+    workflows: true,
+  },
+  {
+    language: "rust",
+    repoDir: "ezcaptcha-sdk-rust",
+    examplesDir: "examples",
+    suffix: ".rs",
+    workflows: false,
+  },
   {
     language: "java",
     repoDir: "ezcaptcha-sdk-java",
     examplesDir: "src/main/java/com/ezxlabs/ezcapsolver/examples",
     suffix: ".java",
+    workflows: false,
   },
 ];
 
@@ -114,7 +141,7 @@ function syncLanguage(
     if (!file.endsWith(source.suffix)) continue;
     const stem = basename(file, extname(file));
     const name = key(stem);
-    if (name.includes("challenge") || hidden.has(name)) continue;
+    if (hidden.has(name) || (name.includes("challenge") && !source.workflows)) continue;
     const relative = posix.relative(source.examplesDir, file);
     const destination = join(TARGET, source.language, relative);
     mkdirSync(dirname(destination), { recursive: true });
