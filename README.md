@@ -580,7 +580,7 @@ sticky sessions of 10 minutes by default.
 | The client cannot start the server, or `npx` is not found | Install Node.js 22.12 or later and restart the client. If it still fails, use the full path to `npx`, or on Windows `cmd /c npx -y ezxlabs-mcp`. Run `npx -y ezxlabs-mcp --version` in a terminal to check that the package downloads. |
 | The tools do not show up | Restart the client or reload its MCP servers, then check the client's MCP log. |
 | `NOT_CONFIGURED` | The key is missing from the server's environment. Add `EZCAPSOLVER_API_KEY` to the client configuration, not the chat, and restart the client. |
-| A tool call times out after about a minute | Raise the client's MCP tool timeout to 300 seconds, or ask the agent to use `create_task` and `get_task_result`. A task's result can be fetched by its `task_id` for 5 minutes. |
+| A tool call times out after about a minute | Raise the client's MCP tool timeout to 300 seconds, or ask the agent to use `create_task` and `get_task_result`. A task's result can be fetched by its `task_id` for 5 minutes; when a `solve_task` call timed out, look for the `task_id` in the client's MCP log. |
 | `LIMIT_REACHED` | A spending limit was reached. Raise `EZXLABS_MCP_MAX_TASKS` or the per-minute limit, or restart the client to start a new session. |
 | `AUTH_FAILED` or `INSUFFICIENT_BALANCE` | Check the key or top up in the [dashboard](https://dashboard.ez-captcha.com), then ask the agent to call `get_balance`, which resumes the paid tools. |
 | `ERROR_REQUEST_PROXY_MISSING` or another proxy error | The task type needs a proxy. Pass one, set a default proxy, or use an EzProxy credential. SOCKS5 proxies must use `socks5`, not `socks5h`. |

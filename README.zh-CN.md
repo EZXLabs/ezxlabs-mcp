@@ -559,7 +559,7 @@ server 在提交时从 EzProxy 凭证生成的代理，代理密码不会经过�
 | 客户端启动不了 server，或者找不到 `npx` | 安装 Node.js 22.12 或更高版本后重启客户端；还不行就改用 `npx` 的完整路径，Windows 上也可以改用 `cmd /c npx -y ezxlabs-mcp`。可以在终端运行 `npx -y ezxlabs-mcp --version`，确认安装包能正常下载。 |
 | 看不到工具 | 重启客户端或重新加载 MCP server，再看客户端的 MCP 日志。 |
 | `NOT_CONFIGURED` | server 的环境变量里没有 key。把 `EZCAPSOLVER_API_KEY` 写进客户端配置（不是对话），再重启客户端。 |
-| 工具调用一分钟左右就超时 | 把客户端的 MCP 工具超时调到 300 秒，或者让 Agent 改用 `create_task` 和 `get_task_result`。任务结果在 5 分钟内都能凭 `task_id` 取回。 |
+| 工具调用一分钟左右就超时 | 把客户端的 MCP 工具超时调到 300 秒，或者让 Agent 改用 `create_task` 和 `get_task_result`。任务结果在 5 分钟内都能凭 `task_id` 取回；如果是 `solve_task` 超时，到客户端的 MCP 日志里找 `task_id`。 |
 | `LIMIT_REACHED` | 触发了花费上限。调大 `EZXLABS_MCP_MAX_TASKS` 或每分钟上限，或者重启客户端开始新的会话。 |
 | `AUTH_FAILED` 或 `INSUFFICIENT_BALANCE` | 到[控制台](https://dashboard.ez-captcha.com)检查 key 或充值，再让 Agent 调一次 `get_balance`，付费工具就会恢复。 |
 | `ERROR_REQUEST_PROXY_MISSING` 或其他代理错误 | 这个任务类型需要代理。传入代理、配置默认代理，或者使用 EzProxy 凭证都可以。SOCKS5 代理要写成 `socks5`，不能用 `socks5h`。 |

@@ -304,6 +304,25 @@ it("returns a forwarded response as it came, except for the proxy", async () => 
   });
 });
 
+it("submits nothing when the client cancels while the proxy is generated", async () => {
+  mockEzproxy();
+  mockSolved();
+  const cancel = new AbortController();
+  fake.on("POST", GENERATED, async () => {
+    cancel.abort();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    return json([STICKY]);
+  });
+
+  await withClient(makeServer(), async (client) => {
+    const args = { ...SOLVE, ezproxy_credential_id: "30001" };
+    await expect(call(client, "solve_task", args, { signal: cancel.signal })).rejects.toThrow();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(fake.callsTo("POST", GENERATED)).toHaveLength(1);
+  expect(fake.callsTo("POST", CREATED)).toHaveLength(0);
+});
+
 it("hands out only the masked proxy from create_task", async () => {
   mockEzproxy();
   mockSolved();
