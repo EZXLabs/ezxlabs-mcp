@@ -42,6 +42,7 @@ import {
   reportProgress,
   type ToolContext,
   type ToolResult,
+  WRITES_FILE,
 } from "./define.ts";
 import { requireTaskType, TASK_TYPE_PARAM } from "./knowledge.ts";
 
@@ -175,7 +176,7 @@ export function registerCoreTools(server: McpServer, runtime: Runtime): void {
       name: "solve_task",
       title: "Solve a CAPTCHA",
       description: SOLVE_DESCRIPTION,
-      annotations: PAID,
+      annotations: WRITES_FILE,
       params: {
         task_type: TASK_TYPE_PARAM,
         params: PARAMS,
@@ -224,7 +225,7 @@ export function registerCoreTools(server: McpServer, runtime: Runtime): void {
       name: "get_task_result",
       title: "Get a task result",
       description: RESULT_DESCRIPTION,
-      annotations: READ_ONLY_WEB,
+      annotations: WRITES_FILE,
       params: {
         task_id: z.string().describe("task_id returned by create_task or an error."),
         wait_seconds: z

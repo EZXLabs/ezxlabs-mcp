@@ -367,7 +367,7 @@
     },
     {
       "annotations": {
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true,
         "readOnlyHint": false
@@ -561,9 +561,10 @@
     },
     {
       "annotations": {
-        "idempotentHint": true,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": true,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "description": "Get the result of a task by its task_id. With wait_seconds it keeps polling until the task finishes or the time is up, with progress notifications; a task still being solved is reported as status \"processing\", not as an error. Results are kept for 5 minutes after the task was created. Free.",
       "inputSchema": {
@@ -769,9 +770,10 @@
     },
     {
       "annotations": {
-        "idempotentHint": true,
+        "destructiveHint": true,
+        "idempotentHint": false,
         "openWorldHint": true,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "description": "Generate connection strings from an existing EzProxy credential: rotating or sticky sessions, protocol, exit country and string format. Generating uses no traffic and no credential slot. The strings contain the proxy password, so they are only written to output_file (permissions 0600); the response shows masked samples. For a CAPTCHA task, pass ezproxy_credential_id to solve_task instead: the server generates the proxy itself.",
       "inputSchema": {

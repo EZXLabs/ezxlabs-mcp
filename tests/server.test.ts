@@ -20,6 +20,30 @@ it("describes itself", async () => {
   });
 });
 
+it("marks every tool that can replace a file as writing and destructive", async () => {
+  const settings = Settings.fromEnv({
+    EZCAPSOLVER_API_KEY: "captcha-key",
+    EZPROXY_API_KEY: "p".repeat(38),
+  });
+  await withClient(buildServer(settings), async (client) => {
+    const writers = (await client.listTools()).tools.filter(
+      (tool) => tool.inputSchema.properties?.["overwrite"] !== undefined,
+    );
+
+    expect(writers.map((tool) => tool.name).sort()).toEqual([
+      "get_task_result",
+      "proxy_generate_connection_strings",
+      "solve_task",
+    ]);
+    for (const tool of writers) {
+      expect(tool.annotations, tool.name).toMatchObject({
+        readOnlyHint: false,
+        destructiveHint: true,
+      });
+    }
+  });
+});
+
 it("names both packages in the User-Agent", () => {
   expect(USER_AGENT.startsWith(`ezxlabs-mcp/${VERSION} ezcapsolver-js/`)).toBe(true);
 });

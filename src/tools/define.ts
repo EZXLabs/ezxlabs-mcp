@@ -44,6 +44,17 @@ export const PAID: ToolHints = {
   openWorldHint: true,
 };
 
+/**
+ * A tool that calls a remote service and can write a file the caller names,
+ * replacing one that exists when the call sets `overwrite`.
+ */
+export const WRITES_FILE: ToolHints = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: false,
+  openWorldHint: true,
+};
+
 /** What a tool returns: the structured result. */
 export type ToolResult = Record<string, unknown>;
 
