@@ -213,6 +213,13 @@ it.each(["127.0.0.1", "127.1", "2130706433", "0x7f000001"])(
   },
 );
 
+it("serves a client that spells the address in its Host header another way", async () => {
+  await withServer(async (port) => {
+    // The transport itself only takes it the way a URL spells it, [::1].
+    expect(await initialize(port, { host: `[0:0:0:0:0:0:0:1]:${port}` })).toBe(200);
+  });
+});
+
 it("keeps a hundred sessions, closing the longest unused for another", async () => {
   await withServer(async (port) => {
     const ids: string[] = [];

@@ -304,6 +304,9 @@ async function handleRequest(
     return;
   }
   if (!context.checks.every((check) => check(request, response))) return;
+  // The transport refuses an address that a URL spells differently, such as
+  // [::ffff:127.0.0.1] for [::ffff:7f00:1], though the checks accept both.
+  request.headers.host = new URL(`http://${request.headers.host}`).host;
   const transport = transportFor(request, response, context);
   if (transport !== undefined) await transport.handleRequest(request, response);
 }
