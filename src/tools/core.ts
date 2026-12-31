@@ -129,7 +129,8 @@ const RESULT_FILE = z
   .default(null)
   .describe(
     "Write the full result to this file (permissions 0600) and show long strings in the " +
-      "response only as length and hash.",
+      "response only as length and hash. The file has to be inside the server's output folder, " +
+      "where a relative path starts.",
   );
 const OVERWRITE = z
   .boolean()
@@ -286,7 +287,7 @@ class Solver {
     const started = now();
     if (args.result_file) {
       // The task is paid for once solved; refuse a file that cannot be written first.
-      checkWritable(args.result_file, args.overwrite);
+      checkWritable(this.#runtime.settings.outputDir, args.result_file, args.overwrite);
     }
     const ezproxy = ezproxyArgs(args);
     const spec = this.#catalog.get(args.task_type);
@@ -795,7 +796,7 @@ class Solver {
       }
       let path: string;
       try {
-        path = writePrivateJson(resultFile, saved, overwrite);
+        path = writePrivateJson(this.#runtime.settings.outputDir, resultFile, saved, overwrite);
       } catch (error) {
         if (!(error instanceof ToolError)) throw error;
         throw unsaved(error, outcome.task_id);

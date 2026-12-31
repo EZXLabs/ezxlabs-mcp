@@ -1,3 +1,5 @@
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { EZPROXY_BASE_URL, Settings, SettingsError } from "../src/settings.ts";
 import { captureLogs } from "./helpers.ts";
@@ -16,6 +18,7 @@ it("uses the defaults without any variable", () => {
   ]);
   expect(settings.docsLang).toBe("en");
   expect(settings.logLevel).toBe("WARNING");
+  expect(settings.outputDir).toBeUndefined();
   expect(settings.ezproxyBaseUrl).toBe(EZPROXY_BASE_URL);
 });
 
@@ -69,6 +72,7 @@ it.each([
   ["EZXLABS_MCP_MAX_CONCURRENCY", "0", "at least 1"],
   ["EZXLABS_MCP_DOCS_LANG", "fr", "must be one of"],
   ["EZXLABS_MCP_LOG_LEVEL", "verbose", "must be one of"],
+  ["EZXLABS_MCP_OUTPUT_DIR", "results", "must be an absolute path"],
 ])("rejects %s=%s", (name, value, message) => {
   expect(() => Settings.fromEnv({ [name]: value })).toThrow(SettingsError);
   expect(() => Settings.fromEnv({ [name]: value })).toThrow(message);
@@ -88,6 +92,14 @@ it("reads choices case-insensitively", () => {
 
   expect(settings.docsLang).toBe("zh");
   expect(settings.logLevel).toBe("DEBUG");
+});
+
+it("reads the output folder, from the home directory with a tilde", () => {
+  const outputDir = (value: string) =>
+    Settings.fromEnv({ EZXLABS_MCP_OUTPUT_DIR: value }).outputDir;
+
+  expect(outputDir("/srv/results")).toBe("/srv/results");
+  expect(outputDir("~/Downloads")).toBe(join(homedir(), "Downloads"));
 });
 
 it("lets zero disable the task limits", () => {

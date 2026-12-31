@@ -77,7 +77,9 @@ afterEach(() => {
 
 /** A server with an EzProxy key. */
 function proxyServer(env: Record<string, string> = {}) {
-  return buildServer(Settings.fromEnv({ EZPROXY_API_KEY: KEY, ...env }));
+  return buildServer(
+    Settings.fromEnv({ EZPROXY_API_KEY: KEY, EZXLABS_MCP_OUTPUT_DIR: tmp, ...env }),
+  );
 }
 
 /** A date some days before today, as `YYYY-MM-DD`, in the local calendar like Python's date.today(). */

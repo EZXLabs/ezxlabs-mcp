@@ -56,6 +56,11 @@
           "default": "100"
         },
         {
+          "name": "EZXLABS_MCP_OUTPUT_DIR",
+          "description": "Folder that result and proxy files are written to. Defaults to the working directory.",
+          "isRequired": false
+        },
+        {
           "name": "EZXLABS_MCP_DOCS_LANG",
           "description": "Documentation language: en or zh.",
           "isRequired": false,

@@ -558,6 +558,7 @@ configuration.
 | `EZXLABS_MCP_MAX_CONCURRENCY` | `4` | Maximum tasks in flight at once |
 | `EZXLABS_MCP_PROXY` | — | Default proxy for tasks (`use_default_proxy=true`); the agent never sees its credentials |
 | `EZXLABS_MCP_EZPROXY_CREDENTIAL` | — | EzProxy credential ID to generate the default task proxy from, instead of `EZXLABS_MCP_PROXY`. Needs `EZPROXY_API_KEY` |
+| `EZXLABS_MCP_OUTPUT_DIR` | the working directory | Folder that `result_file` and `output_file` go to; nothing is written outside it. Set it, for example to `~/Downloads`, for clients that do not start the server in a project folder, such as Claude Desktop |
 | `EZXLABS_MCP_DOCS_LANG` | `en` | Documentation language: `en` or `zh` |
 | `EZXLABS_MCP_LOG_LEVEL` | `WARNING` | Log level; logs go to stderr |
 
@@ -592,6 +593,7 @@ sticky sessions of 10 minutes by default.
 | `ERROR_REQUEST_PROXY_MISSING` or another proxy error | The task type needs a proxy. Pass one, set a default proxy, or use an EzProxy credential. SOCKS5 proxies must use `socks5`, not `socks5h`. |
 | The website does not accept the result | Use the result as the response's `binding_requirements` say (same IP, same User-Agent) and submit it right away. The `diagnose_failure` prompt walks through the usual causes. |
 | The proxy tools are missing | Set `EZPROXY_API_KEY` to the management API key from the EzProxy console. |
+| A file is refused as outside the output folder, or the server has nowhere to write files | Files only go to the working directory, and nowhere at all when that is your home directory or a folder above it. Set `EZXLABS_MCP_OUTPUT_DIR` to the folder you want and restart the client. |
 
 ## FAQ
 
@@ -617,7 +619,8 @@ the server. `npx -y ezxlabs-mcp@latest --version` shows the latest version.
 - Keys are read only from environment variables. They never appear in tool arguments, results
   or logs.
 - Proxy passwords and connection strings are masked. Full values and long tokens are written
-  only to files you choose, readable by your user only.
+  only to files inside the working directory or `EZXLABS_MCP_OUTPUT_DIR`, readable by your user
+  only. Links that lead out of that folder are refused.
 - Documentation is fetched from `docs.ezxlabs.com` only, and redirects to other hosts are
   refused.
 - Report vulnerabilities privately, as described in

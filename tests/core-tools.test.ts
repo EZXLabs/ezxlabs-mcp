@@ -41,7 +41,13 @@ afterEach(() => {
 
 /** A runtime with a test key and fast polling. */
 function makeRuntime(env: Record<string, string> = {}): Runtime {
-  const runtime = new Runtime(Settings.fromEnv({ EZCAPSOLVER_API_KEY: "test-key", ...env }));
+  const runtime = new Runtime(
+    Settings.fromEnv({
+      EZCAPSOLVER_API_KEY: "test-key",
+      EZXLABS_MCP_OUTPUT_DIR: tmp,
+      ...env,
+    }),
+  );
   runtime.polling = { interval: 0.001, maxAttempts: 3 };
   return runtime;
 }
@@ -326,6 +332,25 @@ it("refuses an existing result file before submitting", async () => {
   });
   expect(fake.callsTo("POST", `${ASYNC_API}/createTask`)).toHaveLength(0);
   expect(readFileSync(target, "utf8")).toBe("{}");
+});
+
+it("refuses a result file outside the output folder before submitting", async () => {
+  fake.on("POST", `${ASYNC_API}/createTask`, ok({ taskId: "t-9" }));
+
+  await withClient(defaultServer(), async (client) => {
+    const error = errorOf(
+      await call(client, "solve_task", {
+        task_type: "ReCaptchaV2TaskProxyless",
+        params: RECAPTCHA,
+        result_file: "../result.json",
+        overwrite: true,
+      }),
+    );
+
+    expect(error["code"]).toBe("INVALID_PARAMS");
+    expect(String(error["message"])).toContain("EZXLABS_MCP_OUTPUT_DIR");
+  });
+  expect(fake.callsTo("POST", `${ASYNC_API}/createTask`)).toHaveLength(0);
 });
 
 it("keeps the task id when writing the result file fails", async () => {
