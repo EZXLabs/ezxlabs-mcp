@@ -141,7 +141,7 @@ export async function loopbackAddress(host: string): Promise<string> {
   let address = "";
   if (name !== "") {
     try {
-      ({ address } = await lookup(name));
+      address = ipv4Address(name) ?? (await lookup(name)).address;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       throw new UsageError(`argument --host: cannot resolve '${host}': ${reason}`);
@@ -154,6 +154,20 @@ export async function loopbackAddress(host: string): Promise<string> {
     );
   }
   return address;
+}
+
+/**
+ * Read an IPv4 address in any spelling: `127.1`, `2130706433` and `0x7f000001`
+ * all give `127.0.0.1`. Returns `undefined` for any other host.
+ *
+ * lookup() leaves these spellings to the operating system, and Windows cannot
+ * resolve them. The URL parser reads them the same way everywhere.
+ */
+function ipv4Address(host: string): string | undefined {
+  // Nothing but a host: the URL parser would also take a port or a path after it.
+  if (!/^[\da-fx.]+$/i.test(host)) return undefined;
+  const hostname = URL.parse(`http://${host}`)?.hostname ?? "";
+  return isIP(hostname) === 4 ? hostname : undefined;
 }
 
 /**
