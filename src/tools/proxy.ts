@@ -1,5 +1,5 @@
 /**
- * EzProxy tools: subscriptions, usage and connection strings (read-only).
+ * EzProxy tools: subscriptions, usage and connection strings, read-only on EzProxy's side.
  *
  * The API returns proxy passwords and full connection strings in plain text.
  * Nothing the model sees contains them: passwords are dropped, connection
@@ -18,7 +18,7 @@ import { writePrivateFile } from "../output.ts";
 import { pyRepr, pythonFixed } from "../python.ts";
 import { redactSecrets, redactText } from "../redact.ts";
 import { MissingKeyError, type Runtime } from "../runtime.ts";
-import { defineTool, READ_ONLY_WEB, type ToolResult } from "./define.ts";
+import { defineTool, READ_ONLY_WEB, type ToolResult, WRITES_FILE } from "./define.ts";
 
 /** EzProxy connection string layouts. */
 const LAYOUTS = ["user-pass-at-host-port", "host-port-user-pass", "user-pass-host-port"] as const;
@@ -46,7 +46,7 @@ const STRINGS_DESCRIPTION =
   "output_file (permissions 0600); the response shows masked samples. For a CAPTCHA task, " +
   "pass ezproxy_credential_id to solve_task instead: the server generates the proxy itself.";
 
-/** Register the read-only EzProxy tools on `server`. */
+/** Register the EzProxy tools on `server`. */
 export function registerProxyTools(server: McpServer, runtime: Runtime): void {
   defineTool(
     server,
@@ -132,7 +132,7 @@ export function registerProxyTools(server: McpServer, runtime: Runtime): void {
       name: "proxy_generate_connection_strings",
       title: "Generate proxy connection strings",
       description: STRINGS_DESCRIPTION,
-      annotations: READ_ONLY_WEB,
+      annotations: WRITES_FILE,
       params: {
         credential_id: z.string().describe("Credential ID from proxy_list_subscriptions."),
         rotation: z

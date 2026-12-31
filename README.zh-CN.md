@@ -434,7 +434,9 @@ mcpServers:
 EZCAPSOLVER_API_KEY=YOUR_API_KEY npx -y ezxlabs-mcp --transport http --port 8000
 ```
 
-HTTP 模式本身没有认证，只监听 `127.0.0.1`，不要把它暴露到网络上。
+HTTP 模式本身没有认证，所以只在本机监听：`--host` 只接受回环地址，比如默认的 `127.0.0.1`、
+`localhost` 或 `::1`，填其他地址会拒绝启动。`Host` 或 `Origin` 请求头指向其他网站的请求也会被拒绝，
+防止网页通过 DNS 重绑定访问 server。
 
 </details>
 
