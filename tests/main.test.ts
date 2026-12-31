@@ -1,9 +1,15 @@
+import { lookup } from "node:dns/promises";
 import { type IncomingMessage, request } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, expect, it, vi } from "vitest";
 import { allowedHostnames, loopbackAddress, main, type Output, serveHttp } from "../src/main.ts";
 import { Settings } from "../src/settings.ts";
 import { VERSION } from "../src/version.ts";
+
+vi.mock("node:dns/promises", async (importOriginal) => {
+  const dns = await importOriginal<typeof import("node:dns/promises")>();
+  return { ...dns, lookup: vi.fn(dns.lookup) };
+});
 
 /** Output that is collected instead of printed. */
 function captured(): Output & { out: string; err: string } {
@@ -92,6 +98,7 @@ async function withServer(body: (port: number) => Promise<void>): Promise<void> 
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.resetAllMocks();
 });
 
 it("prints the version", async () => {
@@ -129,7 +136,7 @@ it("prints the help", async () => {
   expect(output.out).toContain("--transport {stdio,http}");
 });
 
-it.each(["0.0.0.0", "::", "", "192.0.2.10", "::ffff:192.0.2.10"])(
+it.each(["0.0.0.0", "0", "::", "", "192.0.2.10", "0xc000020a", "::ffff:192.0.2.10"])(
   "refuses to listen on %j, which other machines could reach",
   async (host) => {
     const output = captured();
@@ -150,6 +157,24 @@ it.each([
   ["::ffff:127.0.0.1", "::ffff:127.0.0.1"],
 ])("resolves --host %j to the loopback address %s", async (host, address) => {
   expect(await loopbackAddress(host)).toBe(address);
+});
+
+it.each(["127.1", "2130706433", "0x7f000001", "0177.0.0.1"])(
+  "reads --host %j without the system resolver, which cannot on Windows",
+  async (host) => {
+    expect(await loopbackAddress(host)).toBe("127.0.0.1");
+
+    expect(lookup).not.toHaveBeenCalled();
+  },
+);
+
+it("does not take an address with a port for a host", async () => {
+  vi.mocked(lookup).mockRejectedValueOnce(new Error("getaddrinfo ENOTFOUND 127.0.0.1:9000"));
+  const output = captured();
+
+  expect(await main(["--transport", "http", "--host", "127.0.0.1:9000"], output)).toBe(2);
+
+  expect(output.err).toContain("argument --host: cannot resolve '127.0.0.1:9000'");
 });
 
 it("resolves localhost to a loopback address", async () => {
@@ -187,6 +212,13 @@ it.each(["127.0.0.1", "127.1", "2130706433", "0x7f000001"])(
     }
   },
 );
+
+it("serves a client that spells the address in its Host header another way", async () => {
+  await withServer(async (port) => {
+    // The transport itself only takes it the way a URL spells it, [::1].
+    expect(await initialize(port, { host: `[0:0:0:0:0:0:0:1]:${port}` })).toBe(200);
+  });
+});
 
 it("keeps a hundred sessions, closing the longest unused for another", async () => {
   await withServer(async (port) => {
