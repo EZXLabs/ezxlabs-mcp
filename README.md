@@ -448,7 +448,10 @@ connect to `http://127.0.0.1:8000/mcp`:
 EZCAPSOLVER_API_KEY=YOUR_API_KEY npx -y ezxlabs-mcp --transport http --port 8000
 ```
 
-The HTTP server has no authentication of its own and listens on `127.0.0.1`. Keep it there.
+The HTTP server has no authentication of its own, so it only listens on this machine: `--host`
+takes a loopback address such as `127.0.0.1` (the default), `localhost` or `::1`, and refuses
+anything else. Requests whose `Host` or `Origin` header names another site are rejected, which
+keeps web pages from reaching the server through DNS rebinding.
 
 </details>
 

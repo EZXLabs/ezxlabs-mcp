@@ -1,5 +1,8 @@
+import { request } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, expect, it, vi } from "vitest";
-import { main, type Output } from "../src/main.ts";
+import { allowedHostnames, loopbackAddress, main, type Output, serveHttp } from "../src/main.ts";
+import { Settings } from "../src/settings.ts";
 import { VERSION } from "../src/version.ts";
 
 /** Output that is collected instead of printed. */
@@ -15,6 +18,41 @@ function captured(): Output & { out: string; err: string } {
     },
   };
   return output;
+}
+
+/** Send an initialize request to 127.0.0.1 with these headers added or replaced; return its status. */
+function initialize(port: number, headers: Record<string, string> = {}): Promise<number> {
+  const body = JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-06-18",
+      capabilities: {},
+      clientInfo: { name: "test-harness", version: "1.0.0" },
+    },
+  });
+  return new Promise((resolve, reject) => {
+    const sent = request(
+      {
+        host: "127.0.0.1",
+        port,
+        path: "/mcp",
+        method: "POST",
+        // A connection of its own, so that closing the server does not wait for it.
+        agent: false,
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+          ...headers,
+        },
+      },
+      (response) => {
+        response.resume().on("end", () => resolve(response.statusCode ?? 0));
+      },
+    );
+    sent.on("error", reject).end(body);
+  });
 }
 
 afterEach(() => {
@@ -55,3 +93,62 @@ it("prints the help", async () => {
 
   expect(output.out).toContain("--transport {stdio,http}");
 });
+
+it.each(["0.0.0.0", "::", "", "192.0.2.10", "::ffff:192.0.2.10"])(
+  "refuses to listen on %j, which other machines could reach",
+  async (host) => {
+    const output = captured();
+
+    expect(await main(["--transport", "http", "--host", host], output)).toBe(2);
+
+    expect(output.err).toContain("usage: ezxlabs-mcp");
+    expect(output.err).toContain(`argument --host: '${host}' is not a loopback address`);
+  },
+);
+
+it.each([
+  ["127.1", "127.0.0.1"],
+  ["2130706433", "127.0.0.1"],
+  ["0x7f000001", "127.0.0.1"],
+  ["127.0.0.2", "127.0.0.2"],
+  ["[::1]", "::1"],
+  ["::ffff:127.0.0.1", "::ffff:127.0.0.1"],
+])("resolves --host %j to the loopback address %s", async (host, address) => {
+  expect(await loopbackAddress(host)).toBe(address);
+});
+
+it("resolves localhost to a loopback address", async () => {
+  expect(["127.0.0.1", "::1"]).toContain(await loopbackAddress("localhost"));
+});
+
+it("also lets clients name the server by the address it listens on", () => {
+  const localhost = ["localhost", "127.0.0.1", "[::1]"];
+
+  expect(allowedHostnames("127.0.0.1")).toEqual(localhost);
+  expect(allowedHostnames("127.0.0.2")).toEqual([...localhost, "127.0.0.2"]);
+  // Written as the Host check normalises the header: in brackets, shortened, no zone ID.
+  expect(allowedHostnames("::ffff:127.0.0.1")).toEqual([...localhost, "[::ffff:7f00:1]"]);
+  expect(allowedHostnames("::1%lo0")).toEqual(localhost);
+});
+
+it.each(["127.0.0.1", "127.1", "2130706433", "0x7f000001"])(
+  "checks Host and Origin on --host %j, which DNS rebinding cannot get past",
+  async (host) => {
+    const output = captured();
+    const server = await serveHttp(Settings.fromEnv({}), await loopbackAddress(host), 0, output);
+    const { port } = server.address() as AddressInfo;
+    try {
+      // A page that DNS rebinding pointed here sends its own name in both headers.
+      expect(await initialize(port, { host: `attacker.example:${port}` })).toBe(403);
+      expect(await initialize(port, { origin: `http://attacker.example:${port}` })).toBe(403);
+      expect(await initialize(port)).toBe(200);
+      expect(
+        await initialize(port, { host: `localhost:${port}`, origin: "http://localhost:6274" }),
+      ).toBe(200);
+      expect(output.err).toContain(`serving Streamable HTTP on http://127.0.0.1:${port}/mcp`);
+    } finally {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+    }
+  },
+);
