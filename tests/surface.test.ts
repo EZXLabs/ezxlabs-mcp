@@ -7,8 +7,8 @@ import { withClient } from "./helpers.ts";
 /**
  * The MCP surface of the Python version, captured with both keys configured:
  * instructions, tools, prompts, resources and resource templates. What changed
- * since the port, such as the texts of get_sdk_example or the hints of the tools
- * that write files, is updated in the fixture.
+ * since the port, such as the texts of get_sdk_example or the hints and file
+ * parameters of the tools that write files, is updated in the fixture.
  */
 const python = JSON.parse(
   readFileSync(new URL("fixtures/python-surface.json", import.meta.url), "utf8"),

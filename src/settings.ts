@@ -8,8 +8,10 @@
  * @module
  */
 
+import { isAbsolute } from "node:path";
 import { inspect } from "node:util";
 import { getLogger, LOG_LEVELS, type LogLevel } from "./logging.ts";
+import { expandHome } from "./output.ts";
 
 const logger = getLogger("ezxlabs_mcp.settings");
 
@@ -50,6 +52,8 @@ export class Settings {
   readonly defaultProxy: string | undefined;
   /** EzProxy credential ID the default proxy is generated from, instead of `defaultProxy`. */
   readonly ezproxyCredential: string | undefined;
+  /** Folder the tools write files to. `undefined` means the working directory. */
+  readonly outputDir: string | undefined;
   /** Default language for documentation pages. */
   readonly docsLang: DocsLang;
   /** Level for the stderr log. */
@@ -72,6 +76,7 @@ export class Settings {
     this.maxConcurrency = values.maxConcurrency ?? 4;
     this.defaultProxy = values.defaultProxy;
     this.ezproxyCredential = values.ezproxyCredential;
+    this.outputDir = values.outputDir;
     this.docsLang = values.docsLang ?? "en";
     this.logLevel = values.logLevel ?? "WARNING";
     this.asyncBaseUrl = values.asyncBaseUrl;
@@ -103,6 +108,7 @@ export class Settings {
       maxConcurrency: integer(env, "EZXLABS_MCP_MAX_CONCURRENCY", 4, 1),
       defaultProxy,
       ezproxyCredential,
+      outputDir: folder(env, "EZXLABS_MCP_OUTPUT_DIR"),
       docsLang: choice(env, "EZXLABS_MCP_DOCS_LANG", ["en", "zh"] as const, "en"),
       logLevel: choice(env, "EZXLABS_MCP_LOG_LEVEL", LOG_LEVELS, "WARNING"),
       asyncBaseUrl: text(env, "EZXLABS_MCP_ASYNC_BASE_URL"),
@@ -120,6 +126,7 @@ export class Settings {
       `max_tasks_per_minute=${this.maxTasksPerMinute}, ` +
       `max_concurrency=${this.maxConcurrency}, default_proxy=${mask(this.defaultProxy)}, ` +
       `ezproxy_credential=${this.ezproxyCredential === undefined ? "None" : `'${this.ezproxyCredential}'`}, ` +
+      `output_dir=${this.outputDir === undefined ? "None" : `'${this.outputDir}'`}, ` +
       `docs_lang='${this.docsLang}', log_level='${this.logLevel}')`
     );
   }
@@ -141,6 +148,7 @@ export interface SettingsValues {
   maxConcurrency: number;
   defaultProxy: string | undefined;
   ezproxyCredential: string | undefined;
+  outputDir: string | undefined;
   docsLang: DocsLang;
   logLevel: LogLevel;
   asyncBaseUrl: string | undefined;
@@ -154,6 +162,16 @@ type Env = Readonly<Record<string, string | undefined>>;
 function text(env: Env, name: string): string | undefined {
   const value = (env[name] ?? "").trim();
   return value === "" ? undefined : value;
+}
+
+/** Read a variable that names a folder, which does not have to exist yet. */
+function folder(env: Env, name: string): string | undefined {
+  const raw = text(env, name);
+  if (raw === undefined) return undefined;
+  const path = expandHome(raw);
+  // Relative to what is up to the client, which may start the server anywhere.
+  if (!isAbsolute(path)) throw new SettingsError(`${name} must be an absolute path, got '${raw}'`);
+  return path;
 }
 
 /** Read an integer variable that has a default. */

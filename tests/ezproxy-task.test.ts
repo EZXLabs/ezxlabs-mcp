@@ -50,6 +50,7 @@ function makeServer(env: Record<string, string> = {}) {
   const settings = Settings.fromEnv({
     EZCAPSOLVER_API_KEY: "test-key",
     EZPROXY_API_KEY: "k".repeat(38),
+    EZXLABS_MCP_OUTPUT_DIR: tmp,
     ...env,
   });
   const runtime = new Runtime(settings);

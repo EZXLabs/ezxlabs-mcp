@@ -451,7 +451,7 @@
               }
             ],
             "default": null,
-            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash."
+            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash. The file has to be inside the server's output folder, where a relative path starts."
           },
           "task_type": {
             "description": "Task type name, such as 'ReCaptchaV2TaskProxyless'. Case-insensitive.",
@@ -584,7 +584,7 @@
               }
             ],
             "default": null,
-            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash."
+            "description": "Write the full result to this file (permissions 0600) and show long strings in the response only as length and hash. The file has to be inside the server's output folder, where a relative path starts."
           },
           "task_id": {
             "description": "task_id returned by create_task or an error.",
@@ -817,7 +817,7 @@
               }
             ],
             "default": null,
-            "description": "File to write the full strings to, one per line (0600)."
+            "description": "File to write the full strings to, one per line (0600). It has to be inside the server's output folder, where a relative path starts."
           },
           "overwrite": {
             "default": false,

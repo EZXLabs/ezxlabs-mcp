@@ -142,7 +142,10 @@ export function registerProxyTools(server: McpServer, runtime: Runtime): void {
           .string()
           .nullable()
           .default(null)
-          .describe("File to write the full strings to, one per line (0600)."),
+          .describe(
+            "File to write the full strings to, one per line (0600). It has to be inside the " +
+              "server's output folder, where a relative path starts.",
+          ),
         count: z.int().min(1).max(1000).default(1).describe("Number of strings."),
         protocol: z
           .enum(["http", "socks5", "socks5h"])
@@ -189,6 +192,7 @@ export function registerProxyTools(server: McpServer, runtime: Runtime): void {
       };
       if (args.output_file) {
         output["output_file"] = writePrivateFile(
+          runtime.settings.outputDir,
           args.output_file,
           `${strings.join("\n")}\n`,
           args.overwrite,

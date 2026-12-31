@@ -436,7 +436,7 @@ EZCAPSOLVER_API_KEY=YOUR_API_KEY npx -y ezxlabs-mcp --transport http --port 8000
 
 HTTP 模式本身没有认证，所以只在本机监听：`--host` 只接受回环地址，比如默认的 `127.0.0.1`、
 `localhost` 或 `::1`，填其他地址会拒绝启动。`Host` 或 `Origin` 请求头指向其他网站的请求也会被拒绝，
-防止网页通过 DNS 重绑定访问 server。
+防止网页通过 DNS 重绑定访问 server。最多保留 100 个会话，没有连接的会话一小时后关闭。
 
 </details>
 
@@ -537,6 +537,7 @@ Claude Code 的 `~/.claude/skills/`。
 | `EZXLABS_MCP_MAX_CONCURRENCY` | `4` | 同时进行的任务数上限 |
 | `EZXLABS_MCP_PROXY` | — | 任务默认使用的代理（`use_default_proxy=true`），Agent 看不到其中的凭据 |
 | `EZXLABS_MCP_EZPROXY_CREDENTIAL` | — | 从这个 EzProxy 凭证现场生成任务的默认代理，代替 `EZXLABS_MCP_PROXY`；需要同时配置 `EZPROXY_API_KEY` |
+| `EZXLABS_MCP_OUTPUT_DIR` | 工作目录 | `result_file` 和 `output_file` 写到哪个文件夹，不会写到它外面。有的客户端不在项目文件夹里启动 server，比如 Claude Desktop，这时需要设置，例如设成 `~/Downloads` |
 | `EZXLABS_MCP_DOCS_LANG` | `en` | 文档语言：`en` 或 `zh` |
 | `EZXLABS_MCP_LOG_LEVEL` | `WARNING` | 日志级别，日志写到 stderr |
 
@@ -569,6 +570,7 @@ server 在提交时从 EzProxy 凭证生成的代理，代理密码不会经过�
 | `ERROR_REQUEST_PROXY_MISSING` 或其他代理错误 | 这个任务类型需要代理。传入代理、配置默认代理，或者使用 EzProxy 凭证都可以。SOCKS5 代理要写成 `socks5`，不能用 `socks5h`。 |
 | 网站不认识别结果 | 按返回结果里 `binding_requirements` 的要求使用（同一 IP、同一 User-Agent），并尽快提交。`diagnose_failure` 提示会带着你逐项排查常见原因。 |
 | 看不到代理工具 | 把 `EZPROXY_API_KEY` 设成 EzProxy 控制台里的管理 API key。 |
+| 提示文件在输出文件夹之外，或者 server 没有地方写文件 | 文件只写到工作目录里；工作目录是你的主目录或它的上级时，哪里都不写。把 `EZXLABS_MCP_OUTPUT_DIR` 设成你想要的文件夹，再重启客户端。 |
 
 ## 常见问题
 
@@ -589,7 +591,8 @@ EzProxy key 时再调用 EzProxy API。要从网页上读取验证码、把结�
 ## 安全
 
 - key 只从环境变量读取，不会出现在工具参数、结果或日志里。
-- 代理密码和接入串会打码显示；完整内容和长 token 只写进你指定的文件，只有当前用户可读。
+- 代理密码和接入串会打码显示；完整内容和长 token 只写进工作目录或 `EZXLABS_MCP_OUTPUT_DIR` 里的
+  文件，只有当前用户可读。指向文件夹外面的链接会被拒绝。
 - 文档只从 `docs.ezxlabs.com` 读取，跳转到其他域名的重定向会被拒绝。
 - 安全问题请按 [SECURITY.md](https://github.com/EZXLabs/ezxlabs-mcp/blob/main/SECURITY.md) 私下报告。
 

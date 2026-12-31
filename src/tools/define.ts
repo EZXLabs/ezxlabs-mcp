@@ -73,6 +73,15 @@ export interface ToolDefinition<Shape extends z.ZodRawShape> {
 const OBJECT_RESULT = { type: "object", additionalProperties: true } as const;
 
 /**
+ * The input schema of each tool, by the tool's name.
+ *
+ * Every HTTP session registers the tools on a server of its own, and the SDK
+ * never lets go of a schema it compiled. So each one is compiled once and
+ * shared, or closing a session would not free its memory.
+ */
+const inputSchemas = new Map<string, ReturnType<typeof fromJsonSchema>>();
+
+/**
  * Register a tool whose handler gets its arguments parsed and defaulted.
  *
  * @param server - Server to register on.
@@ -88,12 +97,17 @@ export function defineTool<Shape extends z.ZodRawShape>(
   ) => Promise<ToolResult> | ToolResult,
 ): void {
   const params = z.object(definition.params);
+  let inputSchema = inputSchemas.get(definition.name);
+  if (inputSchema === undefined) {
+    inputSchema = fromJsonSchema(pythonStyleSchema(params));
+    inputSchemas.set(definition.name, inputSchema);
+  }
   server.registerTool(
     definition.name,
     {
       title: definition.title,
       description: definition.description,
-      inputSchema: fromJsonSchema(pythonStyleSchema(params)),
+      inputSchema,
       outputSchema: fromJsonSchema(OBJECT_RESULT),
       annotations: definition.annotations,
     },
