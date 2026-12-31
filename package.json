@@ -79,7 +79,7 @@
     "@vitest/coverage-v8": "^5.0.5",
     "publint": "^0.3.24",
     "tsdown": "^0.23.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.0.5"
   }
 }
