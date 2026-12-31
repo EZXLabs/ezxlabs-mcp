@@ -23,6 +23,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { configureLogging, getLogger } from "./logging.ts";
 import { Runtime } from "./runtime.ts";
 import { buildServer } from "./server.ts";
+import { SessionPool } from "./sessions.ts";
 import { Settings, SettingsError } from "./settings.ts";
 import { VERSION } from "./version.ts";
 
@@ -196,7 +197,7 @@ export async function main(
 interface HttpContext {
   settings: Settings;
   runtime: Runtime;
-  sessions: Map<string, NodeStreamableHTTPServerTransport>;
+  sessions: SessionPool<NodeStreamableHTTPServerTransport>;
   /** Host and Origin checks; each answers the request itself when it refuses it. */
   checks: Array<(request: IncomingMessage, response: ServerResponse) => boolean>;
 }
@@ -243,7 +244,7 @@ export async function serveHttp(
   const context: HttpContext = {
     settings,
     runtime: new Runtime(settings),
-    sessions: new Map(),
+    sessions: new SessionPool(),
     checks: [hostHeaderValidation(allowed), originValidation(allowed)],
   };
   const server = createServer((request, response) => {
@@ -263,7 +264,7 @@ export async function serveHttp(
     `${PROG}: serving Streamable HTTP on http://${urlHostname(address)}:${bound}/mcp\n`,
   );
   const stop = (): void => {
-    for (const transport of context.sessions.values()) void transport.close();
+    context.sessions.closeAll();
     server.close();
   };
   process.once("SIGINT", stop);
@@ -295,7 +296,8 @@ async function handleRequest(
 
 /**
  * Return the transport of the request's session, opening one for a request
- * without a session; answer and return `undefined` for an unknown session.
+ * without a session; answer and return `undefined` for an unknown session, or
+ * when there is no room for another.
  */
 function transportFor(
   request: IncomingMessage,
@@ -305,12 +307,16 @@ function transportFor(
   const header = request.headers["mcp-session-id"];
   const sessionId = Array.isArray(header) ? header[0] : header;
   if (sessionId !== undefined) {
-    const transport = context.sessions.get(sessionId);
+    const transport = context.sessions.use(sessionId, response);
     if (transport === undefined) refuse(response, 404, "Session not found");
     return transport;
   }
   if (request.method !== "POST") {
     refuse(response, 400, "Bad Request: no session");
+    return undefined;
+  }
+  if (context.sessions.isFull()) {
+    refuse(response, 503, "Too many sessions");
     return undefined;
   }
   // The transport itself refuses a first request that is not an initialize.
@@ -328,12 +334,12 @@ function refuse(response: ServerResponse, status: number, message: string): void
 function openSession(
   settings: Settings,
   runtime: Runtime,
-  sessions: Map<string, NodeStreamableHTTPServerTransport>,
+  sessions: SessionPool<NodeStreamableHTTPServerTransport>,
 ): NodeStreamableHTTPServerTransport {
   const transport: NodeStreamableHTTPServerTransport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: () => randomUUID(),
     onsessioninitialized: (id) => {
-      sessions.set(id, transport);
+      sessions.add(id, transport);
     },
     onsessionclosed: (id) => {
       sessions.delete(id);

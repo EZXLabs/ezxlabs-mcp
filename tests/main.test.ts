@@ -1,4 +1,4 @@
-import { request } from "node:http";
+import { type IncomingMessage, request } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, expect, it, vi } from "vitest";
 import { allowedHostnames, loopbackAddress, main, type Output, serveHttp } from "../src/main.ts";
@@ -20,25 +20,36 @@ function captured(): Output & { out: string; err: string } {
   return output;
 }
 
-/** Send an initialize request to 127.0.0.1 with these headers added or replaced; return its status. */
-function initialize(port: number, headers: Record<string, string> = {}): Promise<number> {
-  const body = JSON.stringify({
-    jsonrpc: "2.0",
-    id: 1,
-    method: "initialize",
-    params: {
-      protocolVersion: "2025-06-18",
-      capabilities: {},
-      clientInfo: { name: "test-harness", version: "1.0.0" },
-    },
-  });
+/** A message that starts a session. */
+const INITIALIZE = {
+  jsonrpc: "2.0",
+  id: 1,
+  method: "initialize",
+  params: {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "test-harness", version: "1.0.0" },
+  },
+};
+const PING = { jsonrpc: "2.0", id: 2, method: "ping" };
+
+/**
+ * Send a request to 127.0.0.1 with these headers added or replaced: a POST of
+ * `message`, or without one the GET that opens a session's event stream.
+ * Returns the response once its headers are there.
+ */
+function send(
+  port: number,
+  message: object | undefined,
+  headers: Record<string, string> = {},
+): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     const sent = request(
       {
         host: "127.0.0.1",
         port,
         path: "/mcp",
-        method: "POST",
+        method: message === undefined ? "GET" : "POST",
         // A connection of its own, so that closing the server does not wait for it.
         agent: false,
         headers: {
@@ -47,12 +58,36 @@ function initialize(port: number, headers: Record<string, string> = {}): Promise
           ...headers,
         },
       },
-      (response) => {
-        response.resume().on("end", () => resolve(response.statusCode ?? 0));
-      },
+      resolve,
     );
-    sent.on("error", reject).end(body);
+    sent.on("error", reject).end(message === undefined ? undefined : JSON.stringify(message));
   });
+}
+
+/** Read a response to its end; return its status and the session it started, if any. */
+async function finish(sent: Promise<IncomingMessage>): Promise<{ status: number; id: string }> {
+  const response = await sent;
+  await new Promise((resolve) => response.resume().on("end", resolve));
+  return {
+    status: response.statusCode ?? 0,
+    id: String(response.headers["mcp-session-id"] ?? ""),
+  };
+}
+
+/** Send an initialize request with these headers added or replaced; return its status. */
+async function initialize(port: number, headers: Record<string, string> = {}): Promise<number> {
+  return (await finish(send(port, INITIALIZE, headers))).status;
+}
+
+/** Serve HTTP on a free port of 127.0.0.1 while `body` runs. */
+async function withServer(body: (port: number) => Promise<void>): Promise<void> {
+  const server = await serveHttp(Settings.fromEnv({}), "127.0.0.1", 0, captured());
+  try {
+    await body((server.address() as AddressInfo).port);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
 }
 
 afterEach(() => {
@@ -152,3 +187,34 @@ it.each(["127.0.0.1", "127.1", "2130706433", "0x7f000001"])(
     }
   },
 );
+
+it("keeps a hundred sessions, closing the longest unused for another", async () => {
+  await withServer(async (port) => {
+    const ids: string[] = [];
+    for (let count = 0; count <= 100; count += 1) {
+      ids.push((await finish(send(port, INITIALIZE))).id);
+    }
+    const ping = async (id: string | undefined) =>
+      (await finish(send(port, PING, { "mcp-session-id": id ?? "" }))).status;
+
+    expect(new Set(ids).size).toBe(101);
+    expect(await ping(ids[0])).toBe(404);
+    expect(await ping(ids[1])).toBe(200);
+    expect(await ping(ids[100])).toBe(200);
+  });
+});
+
+it("refuses another session while a hundred have their client connected", async () => {
+  await withServer(async (port) => {
+    const streams: IncomingMessage[] = [];
+    for (let count = 0; count < 100; count += 1) {
+      const { id } = await finish(send(port, INITIALIZE));
+      streams.push(await send(port, undefined, { "mcp-session-id": id }));
+    }
+
+    expect(await initialize(port)).toBe(503);
+    streams[50]?.destroy();
+    // The server notices the closed connection a moment later.
+    await vi.waitFor(async () => expect(await initialize(port)).toBe(200));
+  });
+});
